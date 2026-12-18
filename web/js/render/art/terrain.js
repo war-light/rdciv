@@ -372,12 +372,13 @@ function speckle(g, S, r, n, dark, light) {
 
 // Albers equal-area conic of the pipeline (pipeline/core/geo.py Albers + MapProjection); keep in sync.
 const RAD = Math.PI / 180;
-const ALBERS = (() => {
-  const RE = 6371.0088, p1 = 29.5 * RAD, p2 = 45.5 * RAD, p0 = 37.5 * RAD;
+// world.json's `projection` carries lat1 / lat2 / lat0 / lon0; usaciv's values are the fallback.
+function albers({ lat1 = 29.5, lat2 = 45.5, lat0 = 37.5, lon0 = -96 } = {}) {
+  const RE = 6371.0088, p1 = lat1 * RAD, p2 = lat2 * RAD, p0 = lat0 * RAD;
   const n = (Math.sin(p1) + Math.sin(p2)) / 2;
   const c = Math.cos(p1) ** 2 + 2 * n * Math.sin(p1);
-  return { RE, n, c, rho0: (RE * Math.sqrt(c - 2 * n * Math.sin(p0))) / n, lon0: -96 };
-})();
+  return { RE, n, c, rho0: (RE * Math.sqrt(c - 2 * n * Math.sin(p0))) / n, lon0 };
+}
 // The shipped grid's projection (data/interim/_world.json), used when world.json does not carry `projection`.
 const SHIPPED_PROJ = { min_x: -2350.109311515341, max_y: 1559.2228881834299, margin: 200, grid: [25, 117, 90] };
 const geoTables = new WeakMap();
@@ -388,7 +389,7 @@ function geoTable(w) {
     const raw = w.raw, g = w.grid, sp = SHIPPED_PROJ;
     const p = raw.projection
       || (raw.margin === sp.margin && g.R === sp.grid[0] && g.cols === sp.grid[1] && g.rows === sp.grid[2] ? sp : null);
-    t = p ? { p, lon: new Float32Array(g.size).fill(NaN), lat: new Float32Array(g.size) } : null;
+    t = p ? { p, alb: albers(p), lon: new Float32Array(g.size).fill(NaN), lat: new Float32Array(g.size) } : null;
     geoTables.set(w, t);
   }
   return t;
@@ -398,7 +399,7 @@ function geoTable(w) {
 function geo(w, i) {
   const t = geoTable(w);
   if (t && Number.isNaN(t.lon[i])) {
-    const { RE, n, c, rho0, lon0 } = ALBERS;
+    const { RE, n, c, rho0, lon0 } = t.alb;
     const X = w.grid.cx(i) + t.p.min_x - t.p.margin, Y = t.p.max_y + t.p.margin - w.grid.cy(i);
     const dy = rho0 - Y, rho = Math.hypot(X, dy);
     const s = (c - ((rho * n) / RE) ** 2) / (2 * n);
@@ -453,10 +454,11 @@ function fieldRegion(w, i) {
     // n·(lon − lon0) per 3° band keeps them aligned with the real section lines.
     const band = Math.floor((t.lon[i] + 130) / 3);
     const lonMid = band * 3 - 130 + 1.5;
-    return { key: `p${band}`, ang: -ALBERS.n * (lonMid - ALBERS.lon0) * RAD, ox: band * 37.3, oy: band * 23.9 };
+    return { key: `p${band}`, ang: -t.alb.n * (lonMid - t.alb.lon0) * RAD, ox: band * 37.3, oy: band * 23.9 };
   }
   // Metes-and-bounds country (or no projection): an irregular direction per ~280 km region.
-  const bx = Math.floor(w.grid.cx(i) / 280), by = Math.floor(w.grid.cy(i) / 280);
+  const reg = 280 * (w.grid.R / 25); // ~11 hexes across, whatever the hex size
+  const bx = Math.floor(w.grid.cx(i) / reg), by = Math.floor(w.grid.cy(i) / reg);
   const id = bx * 7919 + by * 104729;
   const ang = [-0.42, -0.2, 0.12, 0.3, 0.52, -0.08][Math.floor(hash01(id, 5) * 6)];
   return { key: `e${bx},${by}`, ang, ox: hash01(id, 6) * FIELD_T, oy: hash01(id, 7) * FIELD_T };
@@ -473,8 +475,10 @@ function drawFields(ctx, cells, w, s, dpr, lod, Rpx) {
     gr.cells.push(i);
   }
   if (!groups.size) return;
-  // Pattern pixels per km: the power-of-two bucket of the zoom, capped so the tile canvas stays small.
-  let sb = 2 ** Math.round(Math.log2(s));
+  // The tile is laid out for usaciv's 25 km hexes; K shrinks it (and its offsets) to this grid's hexes.
+  const K = w.grid.R / 25;
+  // Pattern pixels per tile unit: the power-of-two bucket of the zoom, capped so the tile canvas stays small.
+  let sb = 2 ** Math.round(Math.log2(s * K));
   while (FIELD_T * sb * dpr > FIELD_TILE_MAX_PX && sb > 1 / 64) sb /= 2;
   const dpx = sb * dpr;
   const base = FIELD_ALPHA[lod] ?? 1;
@@ -483,7 +487,7 @@ function drawFields(ctx, cells, w, s, dpr, lod, Rpx) {
     paintFieldTile(g, dpx);
   }));
   for (const { reg, foreign, cells: list } of groups.values()) {
-    pat.setTransform(new DOMMatrix().translateSelf(reg.ox, reg.oy).rotateSelf(reg.ang / RAD).scaleSelf(1 / dpx));
+    pat.setTransform(new DOMMatrix().translateSelf(reg.ox * K, reg.oy * K).rotateSelf(reg.ang / RAD).scaleSelf(K / dpx));
     ctx.globalAlpha = foreign ? FOREIGN_ALPHA : 1;
     ctx.fillStyle = pat;
     ctx.fill(hexRunsPath(w.grid, list));

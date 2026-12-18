@@ -1,235 +1,154 @@
-# usaciv: the United States as a strategy game, built from real data
+# rdciv: la República Dominicana como mapa de estrategia
 
-**Live: [karpathy.ai/usaciv](https://karpathy.ai/usaciv)** · Source code:
-[usaciv-source.zip](https://karpathy.ai/usaciv/usaciv-source.zip) (also linked from the in-app help, `?`)
+*The Dominican Republic as a strategy-game map, built from real data. [English below](#english).*
 
-![The lower 48 drawn as a 4X strategy map: painted hex terrain, rivers, state names and bronze city banners](docs/images/hero.jpg)
+![La República Dominicana dibujada como un mapa de estrategia 4X: terreno en hexágonos, ríos, nombres de provincias y estandartes de municipios](docs/images/hero.jpg)
 
-A visualizer (not a game) that draws the **real** United States like a turn-based strategy map. Hex terrain comes
-from elevation and land-cover data. Cities have yield banners built from GDP and job counts. Resources are real
-power plants, mines and shale plays. Roads, railroads, ports, forts and wonders sit on the tiles. There are lenses,
-a City View with citizens and districts, and a council of Advisors for slicing the data. Every number traces back
-to a public source in the in-app **Almanac**.
+Un visualizador (no un juego) que dibuja la República Dominicana **real** como un mapa de estrategia por turnos. El
+terreno en hexágonos sale de datos de elevación y de cobertura del suelo. Los 158 municipios del Censo 2022 aparecen
+como pueblos con su población. Hay lentes del censo y de la tierra, y cada número lleva a su fuente pública en el
+**Almanaque** de la aplicación. La página está en español y en inglés (botón `EN` / `ES`).
 
-It is a static site: plain ES modules and Canvas 2D, with no framework, no npm and no build step. The data is built
-by a small Python pipeline that uses only the standard library, from public downloads that need no API keys.
+Está hecho a partir de [usaciv](https://karpathy.ai/usaciv), el mapa de Estados Unidos de Andrej Karpathy (licencia
+MIT). Es un sitio estático: módulos ES y Canvas 2D, sin framework, sin npm y sin paso de compilación. Los datos los
+genera un pequeño proceso en Python que solo usa la biblioteca estándar, a partir de descargas públicas que no
+necesitan claves.
 
 <table>
   <tr>
-    <td><img src="docs/images/east-coast.jpg" alt="The Northeast at mid zoom: Interstates and railroads between city tiles, ports, universities and the city banners of New York, Philadelphia, Baltimore and Washington"></td>
-    <td><img src="docs/images/california.jpg" alt="Central California up close: the snowy Sierra, Central Valley farmland and the coast from San Luis Obispo to Los Angeles"></td>
+    <td><img src="docs/images/cibao.jpg" alt="El Cibao de cerca: Santiago, Moca, La Vega y San Francisco de Macorís, los arrozales del Bajo Yuna y los picos de la Cordillera Central"></td>
+    <td><img src="docs/images/lens-internet.jpg" alt="El lente de internet: cada municipio coloreado por la proporción de personas que usaron internet"></td>
   </tr>
   <tr>
-    <td><img src="docs/images/rockies.jpg" alt="The Rockies and the Colorado Plateau: snow-capped ranges, mesas, the Great Basin, Denver and Salt Lake City"></td>
-    <td><img src="docs/images/lens-income.jpg" alt="The income lens: every county coloured by median household income"></td>
+    <td colspan="2"><img src="docs/images/panel-santiago.jpg" alt="El panel del municipio de Santiago, en inglés: población, hogares, internet, universitarios, acueducto y cobertura del suelo, con su lugar entre los 158 municipios"></td>
   </tr>
 </table>
 
-## What's in it
+## Qué tiene
 
-- **The map.** Painted hex terrain: forests, crop patchwork, wooded hills, snowy ranges, Great Basin ranges and
-  playas, Colorado Plateau mesas, marsh and suburbs. Coasts and lakes are smoothed. There are rivers and state
-  colours. Cities grow from villages into skylines across several hexes. All art is drawn in code.
-- **Yields.** The top bar and the city banners show Food, Production, Gold, Science and Culture. Gold is GDP from BEA.
-  The others are job counts by industry from the ACS. Click a yield for a report with leaderboards.
-- **Tile improvements.** Interstates and major highways, railroads, the principal ports (ranked by tonnage) and the
-  busiest airports. Turn them on and off from the **Map** menu.
-- **Military.** DoD installations are drawn as forts, one glyph per service, and the largest ranges as restricted
-  ground. The Military advisor has troops and defense dollars by state.
-- **Wonders.** 52 wonders, each chosen by a published rule: the most-visited national parks, the R1 universities
-  with the most R&D, and a set of landmarks.
-- **Trade routes.** The largest interstate freight flows between metro areas (FAF5) are drawn as caravan arcs.
-- **Lenses.** Colour every county by income, degrees, poverty, growth, broadband, homeownership, land cover, faith,
-  wellbeing, disasters, veterans and more. The legend is a histogram you can brush, and it states the caveats.
-- **City View.** Click a city:
-  - Its **citizens** appear as rows of little figures by occupation, age, commute, education and origin, so
-    San Jose's row looks different from Elkhart's.
-  - Its **districts** come from real industry specialisation (BLS QCEW location quotients): Campus, Commercial hub,
-    Industrial zone, Harbor, Theater square, Aerodrome and others. It gets a city-type badge such as
-    "Tech city" or "Motor city".
-  - It also shows GDP by industry, the workforce, resource sites, peer cities and the metro's hexes on the map.
-- **Advisors.** Docked dashboards for Energy & Resources, Economy, People, Prosperity & Housing, Knowledge, Land,
-  Military, Commerce and Culture, each linked both ways with the map. The **Explorer** turns any column of
-  states, metros or 3,100+ counties into a table and a scatter plot, and highlights your selection on the map.
-- **Sharing and navigation.**
-  - Every view has a link (the URL hash holds it), and share images are rendered off-screen.
-  - Search with `/`; press `?` for keyboard help.
-  - Works on phones.
-- **Art gallery** at `/dev/art.html`: every terrain, city, water, icon, banner and map-layer specimen at four zoom
-  levels, for working on the art.
-- **Trailer maker** at `/dev/trailer.html`: renders a 30-second 1080p MP4 trailer of the map frame by frame,
-  entirely in the browser (WebCodecs H.264 and AAC, and a small hand-written MP4 writer, with no tools to install).
-  Its soundtrack is an original score synthesised in code with the Web Audio API and timed to the cuts
-  (`web/dev/trailer/score.js`). The shots, captions, title and URL are in `web/dev/trailer/storyboard.js`.
+- **El mapa.** 2.063 hexágonos de tierra de 6 km de punta a punta: bosques, pastos, cultivos, matorral, humedales,
+  lomas, montañas y los picos de la Cordillera Central. Ríos de OpenStreetMap, costas suavizadas, colores de
+  provincia. Haití aparece bajo una niebla, como contexto.
+- **Provincias.** Las 31 provincias y el Distrito Nacional, con población, superficie, densidad, población urbana,
+  internet, estudios, agua del acueducto, hogares y cobertura del suelo, y su lugar entre las 32.
+- **Municipios.** Los 158 municipios del censo, cada uno en su cabecera, con las mismas cifras y su lugar entre
+  los 158.
+- **Lentes.** Densidad de población, población urbana, internet, universitarios, sin instrucción, acueducto, bosque,
+  cultivos y pastos, y superficie construida. La leyenda es un histograma que se puede filtrar.
+- **Informes nacionales.** Haz clic en una cifra de la barra superior para ver la clasificación de provincias y
+  municipios.
+- **Compartir.** Cada vista tiene un enlace (en el hash de la URL) y se puede descargar como imagen. Busca con `/`;
+  `?` muestra los atajos. Funciona en el móvil.
 
-## Quick start
+## Para empezar
 
-You need [uv](https://docs.astral.sh/uv/), which fetches a suitable Python for you (3.11+). Nothing else needs
-installing.
+Hace falta [uv](https://docs.astral.sh/uv/), que trae un Python adecuado (3.11+).
 
 ```bash
 uv run python -m pipeline serve        # http://127.0.0.1:8765
 ```
 
-The built data (`web/data/`, about 6 MB) is included, so that is all it takes to run it. `web/` is a self-contained
-static site that you can upload to any static host (Netlify, S3, GitHub Pages…).
-
-To make a deploy package:
+Los datos ya generados (`web/data/`, menos de 1 MB) vienen incluidos. `web/` es un sitio estático completo que se
+puede subir a cualquier hosting estático. Para regenerar los datos desde las fuentes originales:
 
 ```bash
-uv run python -m pipeline package      # → usaciv.zip: one file to upload
+uv run python -m pipeline all          # descargar (con caché) → procesar → generar web/data/*.json → comprobar
 ```
 
-`usaciv.zip` unzips to a `usaciv/` folder: `web/` without the dev pages, plus `usaciv-source.zip`: this whole project, minus downloads and
-caches, which the in-app help links to. If you publish your own copy, change the address `karpathy.ai/usaciv` in
-`web/index.html` (the social-card tags), in `SITE_URL` in `web/js/app/share.js` (printed on share images) and in
-`web/dev/trailer/storyboard.js`.
+La primera vez descarga unos 130 MB en `data/raw/`.
 
-To rebuild the data from the original publishers:
+## Fuentes de datos
 
-```bash
-uv run python -m pipeline all          # download (cached) → process → build web/data/*.json → check
-```
+| Fuente | Quién la publica | Para qué |
+|---|---|---|
+| X Censo Nacional de Población y Vivienda 2022 | Oficina Nacional de Estadística (ONE) | Población, hogares, estudios, internet, agua |
+| Límites administrativos (COD-AB) | ONE, distribuido por OCHA | Provincias, municipios, tierra y mar |
+| ESA WorldCover 2021 (v200) | Agencia Espacial Europea | Cobertura del suelo, densidad urbana |
+| ETOPO 2022 | NOAA NCEI | Relieve, sombreado, profundidad del mar |
+| OpenStreetMap | Colaboradores de OpenStreetMap | Ríos |
+| GeoNames | GeoNames | Cabeceras municipales |
+| Natural Earth 1:10m | Natural Earth | Haití, lagos |
 
-The first full run downloads about 500 MB into `data/raw/` (not included in the source zip). Later runs reuse the cache.
+El sitio de la ONE está detrás de un desafío de Cloudflare, así que los cuadros del censo se leen de la copia del
+Internet Archive (las URL están en `pipeline/sources/one_census.py`).
 
-## How it works
+---
+
+<a id="english"></a>
+
+## English
+
+A visualizer (not a game) that draws the **real** Dominican Republic like a turn-based strategy map, adapted from
+Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv) (MIT). The page opens in Spanish; the `EN` button (or
+`?lang=en`) switches to English and is remembered.
+
+### What's in it
+
+- **The map.** 2,063 land hexes, 6 km corner to corner, coloured by their dominant land cover (ESA WorldCover 2021),
+  with relief from NOAA's ETOPO 2022 and OpenStreetMap's named rivers of 25 km or longer. Haiti is drawn under a fog
+  for context and not mapped.
+- **Provinces and municipalities.** The 32 provinces (31 plus the Distrito Nacional) and the 158 municipalities of
+  the 2022 census, with population, households, urban share, internet use, schooling, piped water and land cover,
+  and ranks. Each municipality is drawn at its head town (cabecera); its figures are the whole municipality's.
+- **Lenses.** Population density, urban share, internet, university, no schooling, piped water, forest, crops and
+  pasture, and built-up land.
+- **National reports.** Click a figure in the top bar for province and municipality rankings.
+
+### How it works
+
+The pipeline and the browser code are usaciv's, with the US sources and builders replaced:
 
 ```
 pipeline/
-  core/       shared plumbing: cached downloads with a provenance manifest (fetch.py), the Source base class,
-              projection (geo.py), hex grid (hexgrid.py), atomic JSON IO (store.py)
-  sources/    one module per data source: fetch() raw files, process() → data/interim/<id>.json
-  build/      builders that put the sources onto the hex map → web/data/*.json
+  core/       cached downloads with a provenance manifest, the Albers projection (geo.py), the hex grid,
+              a tiny xlsx reader (xlsx.py), a GeoTIFF reader (geotiff.py) and name matching (names.py)
+  sources/    one_census, one_boundaries, worldcover, etopo, osm_rivers, geonames, natural_earth
+  build/      world, states, municipalities, cities, lenses, catalog (sources.json)
   check.py    validates web/data against docs/DATA_CONTRACTS.md and prints a data-quality report
 tests/        unittest suite (standard library only)
-web/
-  js/         main.js (app shell), camera, hex grid (mirrors pipeline/core/hexgrid.py),
-              render/ (map layers, banners, off-screen snapshots) and render/art/ (all the tile art),
-              ui/ (panels, lenses, Almanac, minimap), app/ (app API, search, sharing, URL state),
-              ext/ (extensions: City View, Advisors, map layers)
-  data/       the generated JSON the browser loads
-  dev/        the art gallery
-docs/         DATA_CONTRACTS.md: the shape of every web/data file, shared by pipeline and browser
+tools/        shoot.py: screenshots of the map in a headless browser
+web/          the static site; web/js/i18n.js holds the Spanish strings
 ```
 
-The flow is always **source → interim → builder → web/data**:
+The flow is **source → interim → builder → web/data**. The grid is 88×76 hexes of 3 km radius on an Albers
+equal-area projection (standard parallels 17.9° and 19.55° N). Each census municipality's residents are spread over
+the hexes of its polygon: the rural ones by area and the urban ones by area weighted by built-up land, so towns stand
+out from the farmland around them. `check` confirms every resident is placed.
 
-- **Sources** know nothing about hexes or the UI. Each one turns a publisher's files into tidy JSON. Any `Source`
-  subclass with a `SourceInfo` is discovered automatically.
-- **Builders** put that data onto the shared 25 km hex grid (an Albers equal-area projection). They declare
-  `REQUIRES` and `PRODUCES`, run in dependency order and are skipped when they are up to date. A builder may define
-  `check(web_dir)` to add its own lines to the data-quality report.
-- **`catalog`** writes `sources.json` from the source registry and the download manifests (URL, sha256, size and
-  date of every file). That is the Almanac's bibliography, so provenance stays accurate automatically.
-- **`check`** is the gate: every line is PASS, NOTE, WARN or FAIL, and any FAIL exits 1.
-
-The browser side has a small app API (`web/js/app/api.js`, documented in `docs/DATA_CONTRACTS.md`). The City View,
-the Advisors and the map layers are all **extensions** built on it, and so can anything you add:
-- `registerStaticLayer` draws into the cached map.
-- `registerOverlay` draws per frame.
-- `registerMode` and `ui.dock` give you a docked screen.
-- `addMapToggle` adds a switch to the Map menu.
-- `loadData` lazy-loads a data file.
-- `setHighlight` links a view to the map.
-
-### Commands
+Three census municipalities (San Víctor, Matanzas and Baitoa) are newer than ONE's 2021 boundary file. Their
+residents are spread over the polygon they were part of (Moca, Baní and Santiago), and their panels say so.
 
 ```bash
 uv run python -m pipeline list                        # sources and builders (in build order)
-uv run python -m pipeline fetch [source …]            # download raw files (cached; --force re-downloads)
-uv run python -m pipeline process [source …]          # raw → data/interim/<source>.json
-uv run python -m pipeline build [builder …]           # interim → web/data; up-to-date builders are skipped
-uv run python -m pipeline build cities --deps         # …also run the builders `cities` depends on
-uv run python -m pipeline build --force               # rebuild everything
-uv run python -m pipeline check                       # validate web/data + data-quality report (exit 1 on FAIL)
-uv run python -m pipeline all [--offline]             # fetch + process + build + check
-uv run python -m pipeline serve [--port 8765]         # serve web/
-uv run python -m pipeline package                     # usaciv.zip: the site to upload, with the source inside
+uv run python -m pipeline build --force               # rebuild web/data from the cached interim files
+uv run python -m pipeline check                       # validate web/data (exit 1 on FAIL)
 uv run python -m unittest discover -s tests           # tests
+uv run --group dev python tools/shoot.py --lang en    # screenshots in out/shots/ (needs `playwright install chromium`)
 ```
 
-`--offline` never touches the network: it uses the newest complete cached release of each source.
+### Not adapted yet
 
-### Adding a data source
+usaciv's City View, Advisors and map layers (roads, rail, ports, wonders) need data this map does not have yet;
+they are switched off in `web/js/ext/index.js`. The dev pages in `web/dev/` (art gallery, trailer maker) are still
+usaciv's.
 
-1. Create `pipeline/sources/<name>.py` with a `Source` subclass. Give it a `SourceInfo` (title, publisher,
-   license, description, what it's used for), a `fetch()` that calls `self.download(url, filename)`, and a
-   `process()` that returns a dict.
-2. Use it from a builder: extend an existing one or add a module to `pipeline/build/` with `REQUIRES`, `PRODUCES`
-   and `build()`. A new lens is just another entry in `lenses.json`. Document any new file shape in
-   `docs/DATA_CONTRACTS.md`.
-3. Run `uv run python -m pipeline fetch <name> && uv run python -m pipeline process <name> && uv run python -m pipeline build --deps <builder> && uv run python -m pipeline check`.
+### Publishing
 
-## Data sources
-
-All are public and none needs an API key: 31 sources in all. The Almanac (open it from the top bar) lists the exact
-files, URLs, checksums and caveats.
-
-| Source | Publisher | Used for |
-|---|---|---|
-| Cartographic boundaries 2023, 1:20M | U.S. Census Bureau | Land vs. water, state borders, county lookup |
-| Gazetteer 2024 | U.S. Census Bureau | City locations, county land area |
-| CBSA delineation files, July 2023 | Census / OMB | Metro member counties, principal cities |
-| American Community Survey 1-year (2025) | U.S. Census Bureau | City and state yields and panels, citizens, the national top bar |
-| American Community Survey 5-year (2024) | U.S. Census Bureau | County lenses, veterans |
-| Population estimates (vintage 2025) | U.S. Census Bureau | Population growth, yearly metro population |
-| CAGDP2, GDP by county and industry | Bureau of Economic Analysis | Gold yield (GDP), GDP by industry |
-| ETOPO1 via ERDDAP | NOAA NCEI | Relief, hill-shading, ocean depth |
-| NLCD 2021 | USGS / MRLC | Land cover |
-| Natural Earth 1:50m and 1:10m | Natural Earth | Neighbouring countries, lakes, rivers, roads, railroads |
-| EIA-860M generator inventory | Energy Information Administration | Power plants |
-| Mine-level coal production | Energy Information Administration | Coal mines |
-| Mines data set | Mine Safety and Health Administration | Mine locations, metal mines |
-| Tight oil & shale gas plays | Energy Information Administration | Oil and gas resources |
-| QCEW annual averages by county | Bureau of Labor Statistics | Districts and city-type badges |
-| Principal Ports of the United States | U.S. Army Corps of Engineers | Ports |
-| Enplanements, all-cargo data, NASR | Federal Aviation Administration | Airports |
-| Freight Analysis Framework FAF5 | FHWA / BTS | Trade routes |
-| MIRTA installations and ranges, FY2025 | Department of Defense | Forts, restricted ground |
-| Personnel by duty state | Defense Manpower Data Center | Troops by state |
-| Defense Spending by State | DoD Office of Local Defense Community Cooperation | Defense dollars by state |
-| Park boundaries; Visitor Use Statistics | National Park Service | Park wonders, protected land |
-| National Historic Landmarks | National Park Service | Landmark wonders |
-| IPEDS directory and enrollment | NCES, Department of Education | Universities |
-| HERD Survey | National Science Foundation (NCSES) | Universities ranked by R&D |
-| 2020 U.S. Religion Census | ASARB, distributed by ARDA | Faith lenses |
-| PLACES county data | CDC | Wellbeing lens |
-| Disaster Declarations Summaries | FEMA (OpenFEMA) | Disasters lens |
-| Billion-Dollar Weather and Climate Disasters | NOAA NCEI | Billion-dollar disasters by state |
-
-### Reading the map honestly
-
-The map is drawn to be fun, but the numbers are real, so it is worth knowing where the game metaphor stops:
-
-- **Yields are names given to real figures.** Gold is GDP. Food, Production, Science and Culture are job counts by
-  industry, counted where people live.
-- **Positions are schematic.** Each hex is about 1,600 km² and shows the place it covers. District plaques show
-  what a metro specialises in, not where in the metro those jobs are. Roads and rail are generalised line work.
-- **Missing data stays missing:** it is null, never 0. Where a publisher suppresses a figure, the map says so or
-  marks the estimate (≈).
-- **Selections are rules, not opinions.** Wonders, forts and trade routes are picked by rules that are published
-  inside the data files and shown in the app.
-- **Every lens states its caveat.** For example, the Religion Census counts congregations' adherents, not what
-  residents believe, and covers about half the population.
+`web/` is the whole site. The workflow in `.github/workflows/pages.yml` publishes it to GitHub Pages on every push to
+`main`. GitHub Pages sends no `X-Frame-Options` header, so the map can be embedded in an iframe, for example on
+[earthciv.org](https://earthciv.org).
 
 ### Credits and terms
 
-The code is MIT-licensed (see [LICENSE](LICENSE)). That licence covers the code only, not the data. Most of the
-data comes from U.S. federal agencies and is in the public domain. Natural Earth is public domain. The faith lenses
-are figures derived from the 2020 U.S. Religion Census (© 2022 ASARB). They are used under the ARDA usage terms,
-which ask for credit to the Association of Statisticians of American Religious Bodies and the Association of
-Religion Data Archives. Please keep that credit if you reuse them.
+The code is MIT-licensed (see [LICENSE](LICENSE)), as usaciv's is. The licence covers the code only, not the data:
 
-The look is inspired by turn-based 4X strategy games, but every glyph, icon and texture here is original and drawn
-in code. This project is not affiliated with or endorsed by any game publisher.
+- Census figures: © Oficina Nacional de Estadística (ONE), X Censo Nacional de Población y Vivienda 2022.
+- Boundaries: ONE, distributed by OCHA (COD-AB), CC BY-IGO 3.0.
+- Land cover: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA
+  WorldCover consortium, CC BY 4.0.
+- Rivers: © OpenStreetMap contributors, ODbL 1.0.
+- Head towns: GeoNames, CC BY 4.0.
+- Elevation (NOAA ETOPO 2022) and Natural Earth are in the public domain.
 
-## Ideas
-
-- A county-level elections lens.
-- Alaska and Hawaii insets, so the whole country is on the map.
-- USDA crops as agricultural resources.
-- A county "Specialisation" lens from `districts.json`.
-- A time slider: yearly population (2020 onwards) is already in `cities.json`, and BEA has GDP history.
-
-Forks and experiments are welcome.
+The look is inspired by turn-based 4X strategy games, but every glyph, icon and texture is original and drawn in
+code. This project is not affiliated with or endorsed by any game publisher.

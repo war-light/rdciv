@@ -1,41 +1,50 @@
 import { css } from "../color.js";
 import { esc } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
+import { t } from "../i18n.js";
+import { profileSections, landSection, popLine, showPanel, hidePanel } from "./infoPanel.js";
 
 /**
- * ctx: {w, nation, onClose, onPedia, onState(stateIndex)}
+ * A municipality, drawn at its head town (cities.json). Its land cover comes from its boundary polygon's record in
+ * municipalities.json, which also says when the polygon holds municipalities created after the boundary file.
+ * ctx: {w, nation, cities, municipalities, onClose, onPedia, onState(stateIndex)}
  */
 export function openCityPanel(city, ctx) {
   const { w, nation } = ctx;
   const n = nation.nation;
   const owner = city.cell != null ? w.raw.owner[city.cell] : -1;
   const col = css(w.stateColor[owner] || [190, 190, 190]);
+  const pIdx = w.raw.states.findIndex((s) => s.abbr === (city.states || [])[0]);
+  const prov = pIdx >= 0 ? w.raw.states[pIdx] : null;
+  const poly = ctx.municipalities?.find((m) => m.geoid === city.municipality) || null;
+  const count = ctx.cities?.length || 0;
 
-  // The city's states as links to their state panels.
-  const states = (city.states || [])
-    .map((abbr) => ({ abbr, i: w.raw.states.findIndex((s) => s.abbr === abbr) }))
-    .map(({ abbr, i }) => (i >= 0 && ctx.onState
-      ? `<button class="chip" data-state="${i}" title="Open ${esc(w.raw.states[i].name)}">${esc(abbr)}</button>`
-      : `<span class="chip">${esc(abbr)}</span>`))
-    .join("");
-
-  const growth = growthSpan(city, n);
+  const chip = prov
+    ? `<div class="chips"><button class="chip" data-state="${pIdx}" title="${esc(t("Open {name}", { name: prov.name }))}">${esc(prov.name)}</button></div>`
+    : "";
+  const seat = city.seat && city.seat !== city.name ? `<div class="muted">${esc(t("Head town: {s}", { s: city.seat }))}</div>` : "";
+  // San Víctor, Matanzas and Baitoa have no polygon of their own yet: their land is drawn as part of the parent's.
+  const merged = poly && poly.name !== city.name && poly.includes?.length > 1
+    ? `<p class="muted">${esc(t("{name} is newer than the 2021 boundary file: on the map its land is part of {p}.", { name: city.name, p: poly.name }))}</p>`
+    : "";
 
   showPanel({
     kind: "city",
+    kindLabel: t("Municipality"),
     stripe: col,
     title: city.name,
-    titleHtml: `${isCapital(city) ? `<span class="cap" title="National capital">★</span> ` : ""}${esc(city.name)}`,
-    sub: `${esc(city.full || "")}${states ? `<div class="chips">${states}</div>` : ""}`,
-    headExtra: popLine(city, growth),
+    titleHtml: `${isCapital(city) ? `<span class="cap" title="${esc(t("National capital"))}">★</span> ` : ""}${esc(city.name)}`,
+    sub: `${seat}${chip}`,
+    headExtra: popLine(city),
     sections: [
-      { title: "Yields", html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },
-      { title: "Amenities &amp; Housing", html: amenities(city, n) + gdpRow(city) },
-      { title: "Districts · where people work", html: industries(city, nation) },
+      ...profileSections(city, n, {
+        ranks: city.ranks, rankOf: count, area: false,
+        rankTip: t("Rank among the {n} municipalities (1 = highest)", { n: count }),
+      }),
+      poly && !merged ? landSection(poly.land) : null,
     ],
-    foot: `Source: ${esc(nation.vintage)} (tables C24030, B19025, B19013, B25064, B25077, B23025)${nation.gdp_vintage ? `; GDP: ${esc(nation.gdp_vintage)}` : ""}.
-      Green ×N = this industry's share of jobs is N× the U.S. share.`,
+    foot: `${merged}${esc(t("Figures are the whole municipality's (its town and its countryside), from the 2022 census."))}
+      ${esc(t("Source: ONE, X Censo Nacional de Población y Vivienda 2022. Ranks are among the {n} municipalities (1 = highest).", { n: count }))}`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

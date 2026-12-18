@@ -556,9 +556,10 @@ function badgeFor(badges, city) {
   return { label: b.label, color: b.color, rgb };
 }
 
-/** Population floor for a hex radius in screen px: national view shows the big metros, close zoom everything. */
+/** Population floor for a hex radius in screen px: national view shows the big municipalities, close zoom everything.
+ *  (usaciv's US metro floors ÷ 20: Dominican municipalities run from 3.5 thousand to 1 million people.) */
 function popFloor(Rpx) {
-  return Rpx < 5 ? 2e6 : Rpx < 8 ? 7e5 : Rpx < 14 ? 2.5e5 : Rpx < 24 ? 1.5e5 : Rpx < 40 ? 1e5 : Rpx < 70 ? 4e4 : 0;
+  return Rpx < 5 ? 1e5 : Rpx < 8 ? 3.5e4 : Rpx < 14 ? 1.25e4 : Rpx < 24 ? 7.5e3 : Rpx < 40 ? 5e3 : Rpx < 70 ? 2e3 : 0;
 }
 
 /**

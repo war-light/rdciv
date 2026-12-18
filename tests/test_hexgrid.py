@@ -11,7 +11,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "hex_cases.json"
 
 
 class HexGridTest(unittest.TestCase):
-    grid = HexGrid(25.0, 117, 90)  # the production map size
+    grid = HexGrid(3.0, 88, 76)  # the production map size
 
     def test_center_roundtrip(self):
         g = self.grid

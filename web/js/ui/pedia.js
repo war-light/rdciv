@@ -1,15 +1,12 @@
-// The Almanac: what every number means and exactly where it comes from.
+// The Almanac: what every number means and exactly where it comes from. Pages are written in both languages.
 import { resolveTables } from "../terrain.js";
 import { esc } from "../format.js";
-import { parseHex, luminance } from "../color.js";
 import { icon, glyph } from "./icon.js";
+import { LANG, LOCALE, t } from "../i18n.js";
 
 const COVER_ICON = { forest_deciduous: "l-forest", forest_evergreen: "l-forest", forest_mixed: "l-forest", cropland: "l-farmland", pasture: "l-farmland", urban: "l-developed" };
-// Glyph colour that reads on a resource medallion (dark on light faces such as nuclear yellow or silver).
-const inkOn = (hex) => {
-  try { return /^#[0-9a-f]{6}$/i.test(hex || "") && luminance(parseHex(hex)) > 0.4 ? "#1c1710" : "#f8f0d8"; } catch { return "#f8f0d8"; }
-};
-const CATEGORY = { energy: "Energy", mineral: "Minerals", agri: "Agriculture" };
+const es = LANG === "es";
+const tx = (spanish, english) => (es ? spanish : english);
 
 export function initPedia(data) {
   const modal = document.getElementById("pedia");
@@ -17,126 +14,172 @@ export function initPedia(data) {
   const nav = document.getElementById("pedia-nav");
   const body = document.getElementById("pedia-body");
   const srcName = (id) => data.sources?.find((s) => s.id === id)?.title || id || "";
+  const n = data.nation?.nation || {};
+  const g = data.world.grid;
   let restoreFocus = null;
 
   const h2 = (ic, fb, text) => `<h2>${icon(ic, fb, { size: 24 })}<span>${esc(text)}</span></h2>`;
+  const num = (v) => (Number.isFinite(v) ? v.toLocaleString(LOCALE) : "–");
 
+  // id → [title, render]
   const pages = {
-    "About this map": () => `
-      ${h2("pedia", "📖", "About this map")}
-      <p>This is the real United States, drawn like a strategy game. Nothing is invented: every tile, city and
-      number comes from public data, listed under <i>Sources</i>.</p>
-      <h4>How it's built</h4>
-      <p>The lower 48 states are projected (Albers equal-area) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
-      hexes, each ${data.world.grid.radius * 2} km corner to corner. Each hex belongs to the state and county under its centre.
-      Terrain comes from elevation samples inside each hex.</p>
-      <p><b>Cities</b> are the metropolitan and micropolitan areas published in the ACS 1-year estimates (the Census Bureau
-      includes areas of roughly 65,000+ people, so a few now fall slightly below that), placed at their principal city. Their numbers cover the whole metro area, not just the city proper.</p>
-      <h4>Controls</h4>
-      <p>Drag or arrow keys / WASD to pan · scroll, +/– or double-click to zoom · click a city or a state to open it ·
-      / or ⌘K to search · L to cycle lenses · R to show or hide resources · ? for all shortcuts · Esc to close.</p>
-      <p>The address bar always holds a link to what you're looking at (lens, selection and view); use <i>Share</i> to copy it
-      or to download a picture.</p>`,
-    Yields: () => `
-      ${h2("y-production", "⚙️", "Yields")}
-      <p>Civilization's yields mapped onto real measures. Job-based yields count <i>residents</i> employed in an industry
-      (where workers live, not where they work). <b>Gold is GDP</b>: output per year, counted where the work is done.</p>
-      <table>${data.nation.yields.map((y) => `<tr><td class="ic" style="color:${esc(y.color)}">${glyph(y, 26)}</td><td><b style="color:${esc(y.color)}">${esc(y.label)}${y.key === "gold" ? " (GDP)" : ""}</b><br>${esc(y.description)}</td></tr>`).join("")}</table>
-      <h4>Amenities &amp; housing</h4>
-      <p>Unemployment = unemployed ÷ civilian labour force (B23025). Rent ÷ income = median gross rent × 12 ÷ median household
-      income: a rough affordability signal, not a household-level burden rate.</p>`,
-    States: () => `
-      ${h2("terrain", "🗺️", "States")}
-      <p>Click any land hex without a city to open its state. A state's numbers are the state totals and medians from the
-      same tables as the cities (${esc(data.nation.vintage)}${data.nation.gdp_vintage ? `; GDP from ${esc(data.nation.gdp_vintage)}` : ""}),
-      not the sum of its cities, so rural areas count too.</p>
-      <p><b>Ranks</b> ("#3 of 49") compare the 48 contiguous states and the District of Columbia; 1 is the largest. Alaska,
-      Hawaii and the territories are not mapped yet, so they are not ranked.</p>
-      <p>Metro areas that cross state lines (New York–Newark, Kansas City, Philadelphia…) are listed under every state they
-      touch, with their whole-metro numbers.</p>
-      ${data.states ? "" : `<p class="muted">This data build has no states.json, so state panels show names and cities only.</p>`}`,
-    Terrain: () => {
-      const t = data.w?.tables || resolveTables(data.world.tables);
-      const hasCover = Array.isArray(data.world.cover);
+    about: [tx("Sobre este mapa", "About this map"), () => `
+      ${h2("pedia", "📖", tx("Sobre este mapa", "About this map"))}
+      ${tx(`<p>Esta es la República Dominicana real, dibujada como un juego de estrategia. No hay nada inventado: cada
+        hexágono, pueblo y número sale de datos públicos, que se listan en <i>Fuentes</i>.</p>
+        <h4>Cómo está hecho</h4>
+        <p>El país se proyecta (Albers de áreas iguales) y se corta en ${g.cols}×${g.rows} hexágonos de ${g.radius * 2} km de
+        punta a punta. Cada hexágono pertenece a la provincia y al municipio que tiene bajo su centro. El relieve sale de la
+        elevación dentro y alrededor de cada hexágono, y el color de la cobertura del suelo que domina en él.</p>
+        <p>Los <b>pueblos</b> del mapa son los ${n.municipalities ?? 158} municipios del Censo 2022, cada uno dibujado en su
+        cabecera. Sus números son los del municipio entero, con su campo, no solo los del pueblo.</p>`,
+      `<p>This is the real Dominican Republic, drawn like a strategy game. Nothing is invented: every hex, town and number
+        comes from public data, listed under <i>Sources</i>.</p>
+        <h4>How it's built</h4>
+        <p>The country is projected (Albers equal-area) and cut into ${g.cols}×${g.rows} hexes, each ${g.radius * 2} km corner
+        to corner. Each hex belongs to the province and municipality under its centre. Relief comes from the elevation in and
+        around each hex, and the colour from the land cover that dominates it.</p>
+        <p>The <b>towns</b> on the map are the ${n.municipalities ?? 158} municipalities of the 2022 census, each drawn at its head
+        town (cabecera). Their numbers are the whole municipality's, countryside included, not just the town's.</p>`)}
+      <h4>${esc(t("Controls"))}</h4>
+      <p>${tx(`Arrastra o usa las flechas / WASD para moverte · rueda, +/– o doble clic para acercar · clic en un pueblo o
+        en una provincia para abrirlo · / o ⌘K para buscar · L para cambiar de lente · ? para todos los atajos · Esc para cerrar.`,
+        `Drag or arrow keys / WASD to pan · scroll, +/– or double-click to zoom · click a town or a province to open it ·
+        / or ⌘K to search · L to cycle lenses · ? for all shortcuts · Esc to close.`)}</p>
+      <p>${tx(`La barra de direcciones siempre tiene un enlace a lo que estás viendo (lente, selección y vista); usa
+        <i>Compartir</i> para copiarlo o para descargar una imagen.`,
+        `The address bar always holds a link to what you're looking at (lens, selection and view); use <i>Share</i> to copy it
+        or to download a picture.`)}</p>`],
+
+    census: [tx("Censo 2022", "Census 2022"), () => `
+      ${h2("pop", "👥", tx("Censo 2022", "Census 2022"))}
+      <p>${tx(`Las cifras de población vienen del <b>X Censo Nacional de Población y Vivienda 2022</b> de la Oficina Nacional
+        de Estadística (ONE): ${num(n.population)} residentes, ${num(n.households)} hogares.`,
+        `The population figures come from the <b>X Censo Nacional de Población y Vivienda 2022</b> (the 10th national census
+        of population and housing) by the Oficina Nacional de Estadística (ONE): ${num(n.population)} residents,
+        ${num(n.households)} households.`)}</p>
+      <table>
+        <tr><td class="nm"><b>${esc(t("Urban residents"))}</b></td><td>${tx("Residentes en zonas que el censo clasifica como urbanas.", "Residents of zones the census classes as urban.")}</td></tr>
+        <tr><td class="nm"><b>${esc(t("Used the internet"))}</b></td><td>${tx("Personas de 5 años o más que usaron internet en los tres meses anteriores al censo, entre quienes respondieron.", "People aged 5+ who used the internet in the three months before the census, among those who answered.")}</td></tr>
+        <tr><td class="nm"><b>${esc(t("University"))}</b></td><td>${tx("Personas de 3 años o más cuyo nivel más alto (en curso o alcanzado) es universitario o superior.", "People aged 3+ whose highest level of schooling (attending or attended) is university or higher.")}</td></tr>
+        <tr><td class="nm"><b>${esc(t("No schooling"))}</b></td><td>${tx("Personas de 3 años o más que nunca asistieron a la escuela, ni al preescolar.", "People aged 3+ who never attended school, pre-school included.")}</td></tr>
+        <tr><td class="nm"><b>${esc(t("Mains water in the home"))}</b></td><td>${tx("Hogares con agua del acueducto dentro de la vivienda.", "Households with water from the public mains piped inside the home.")}</td></tr>
+        <tr><td class="nm"><b>${esc(t("People per household"))}</b></td><td>${tx("Residentes en hogares particulares ÷ hogares.", "Residents of private households ÷ households.")}</td></tr>
+      </table>
+      <h4>${tx("Municipios nuevos", "New municipalities")}</h4>
+      <p>${tx(`El censo cuenta 158 municipios, pero el archivo oficial de límites (2021) tiene 155: San Víctor, Matanzas y
+        Baitoa aún no tienen polígono propio. En el mapa se dibujan en su cabecera, y sus residentes se reparten por los
+        hexágonos del municipio del que salieron (Moca, Baní y Santiago).`,
+        `The census counts 158 municipalities, but the official boundary file (2021) has 155: San Víctor, Matanzas and Baitoa
+        have no polygon of their own yet. The map draws them at their head town, and spreads their residents over the hexes of
+        the municipality they came from (Moca, Baní and Santiago).`)}</p>`],
+
+    provinces: [tx("Provincias", "Provinces"), () => `
+      ${h2("terrain", "🗺️", tx("Provincias", "Provinces"))}
+      <p>${tx(`Haz clic en un hexágono de tierra para abrir su provincia. Las ${n.provinces ?? 32} provincias incluyen el
+        Distrito Nacional. Los números de una provincia son los totales del censo para toda la provincia, campo incluido.`,
+        `Click any land hex to open its province. The ${n.provinces ?? 32} provinces include the Distrito Nacional. A province's
+        numbers are the census totals for all of it, countryside included.`)}</p>
+      <p>${tx(`Los <b>lugares</b> («n.º 3 de 32») comparan las ${n.provinces ?? 32} provincias; 1 es el más alto. La superficie es
+        la de tierra de los límites de la ONE (${num(Math.round(n.area_km2 ?? 0))} km² en total).`,
+        `<b>Ranks</b> ("#3 of 32") compare the ${n.provinces ?? 32} provinces; 1 is the highest. Area is the land inside ONE's
+        boundaries (${num(Math.round(n.area_km2 ?? 0))} km² in all).`)}</p>
+      <p>${tx(`Los códigos de provincia son los números ISO 3166-2:DO; las abreviaturas de los rótulos son de este mapa.`,
+        `Province codes are the ISO 3166-2:DO numbers; the abbreviations on the labels are this map's own.`)}</p>`],
+
+    terrain: [tx("Terreno", "Terrain"), () => {
+      const tb = data.w?.tables || resolveTables(data.world.tables);
       const row = (x) => `<tr><td class="nm">${x.color ? `<span class="swatch" style="background:${esc(x.color)}"></span>` : ""}${
         COVER_ICON[x.key] ? icon(COVER_ICON[x.key], "", { size: 15 }) + " " : ""}<b>${esc(x.name)}</b></td><td>${esc(x.rule || "")}</td></tr>`;
       return `
-      ${h2("terrain", "🗺️", "Terrain")}
-      <p>Each hex averages the ETOPO1 elevation samples inside it. Relief comes from the mean elevation and roughness
-      (standard deviation) of those samples; shading comes from elevation differences with neighbouring hexes, lit from the
-      north-west.</p>
-      <h4>${icon("l-forest", "🌲", { size: 16 })} Land cover</h4>
-      ${hasCover
-        ? `<p>The base colour of each hex is its dominant land-cover group: the largest group among the land samples inside it.
-           Small symbols show the mix: trees scale with the forest share, and fields, reeds, shrubs and grass tufts mark farmland,
-           wetland, scrub and grassland.</p>
-           <table>${t.cover.filter((x) => x.id > 0).map(row).join("")}</table>`
-        : `<p class="muted">This data build has no land-cover layer yet; land is coloured by elevation.</p>`}
-      <h4>Relief</h4>
-      <table>${t.relief.map(row).join("")}</table>
-      <h4>${icon("r-hydro", "💧", { size: 16 })} Water</h4>
-      <table>${t.water.filter((x) => x.id > 0).map(row).join("")}</table>
-      <h4>Beyond the borders</h4>
-      <p class="muted">Foreign land (Canada, Mexico, and in the Caribbean Cuba and the Bahamas) is drawn under a light fog:
-      it is shown for context and not mapped in detail.</p>`;
-    },
-    Lenses: () => `
-      ${h2("layers", "▤", "Lenses")}
-      <p>Lenses recolour the map by one measure, built from county data (${esc(data.lenses.vintage)}). Each hex is sampled
-      at 7 points. A county covering some of them is assumed to cover that share of the hex. Small dense counties that no
-      sample hits (Manhattan, Virginia's independent cities) are added to the hex containing their centre. Income and home
-      value are averaged over the counties in a hex, weighted by population.</p>
-      <p>The legend shows how many hexes fall at each value. Hover or drag on it to show only that range on the map.</p>
-      ${(data.lenses.groups || [{ id: null, name: "" }]).map((g) => {
-        const ls = data.lenses.lenses.filter((l) => !g.id || l.group === g.id);
+      ${h2("terrain", "🗺️", tx("Terreno", "Terrain"))}
+      <p>${tx(`La elevación sale del modelo ETOPO 2022 de la NOAA, muestreado cada 30 segundos de arco (~0,9 km). El relieve
+        de un hexágono depende de la elevación media y de la rugosidad (desviación estándar) de las muestras en él y en sus
+        seis vecinos; el sombreado viene de las diferencias de altura con los hexágonos vecinos, con luz del noroeste.`,
+        `Elevation comes from NOAA's ETOPO 2022 model, sampled every 30 arc-seconds (~0.9 km). A hex's relief depends on the
+        mean elevation and roughness (standard deviation) of the samples in it and its six neighbours; shading comes from
+        elevation differences with neighbouring hexes, lit from the north-west.`)}</p>
+      <h4>${icon("l-forest", "🌲", { size: 16 })} ${esc(t("Land cover"))}</h4>
+      <p>${tx(`El color de cada hexágono es el grupo de cobertura que más tierra ocupa en él, según ESA WorldCover 2021. Los
+        símbolos pequeños muestran la mezcla: los árboles crecen con la proporción de bosque, y los campos, juncos, matorrales y
+        matas de hierba marcan cultivos, humedales, matorral y pastos.`,
+        `The base colour of each hex is the land-cover group that covers most of its land, from ESA WorldCover 2021. Small symbols
+        show the mix: trees scale with the forest share, and fields, reeds, shrubs and grass tufts mark cropland, wetland,
+        scrub and grassland.`)}</p>
+      <table>${tb.cover.filter((x) => x.id > 0 && x.rule).map(row).join("")}</table>
+      <h4>${tx("Relieve", "Relief")}</h4>
+      <table>${tb.relief.filter((x) => x.rule).map(row).join("")}</table>
+      <h4>${icon("r-hydro", "💧", { size: 16 })} ${esc(t("Water"))}</h4>
+      <table>${tb.water.filter((x) => x.id > 0 && x.rule).map(row).join("")}</table>
+      <p>${tx(`Los ríos son los ríos con nombre de OpenStreetMap de 25 km o más.`, `Rivers are OpenStreetMap's named rivers of 25 km or longer.`)}</p>
+      <h4>${tx("Más allá de la frontera", "Beyond the border")}</h4>
+      <p class="muted">${tx(`Haití se dibuja bajo una niebla ligera: está ahí para dar contexto, no se mapea en detalle.`,
+        `Haiti is drawn under a light fog: it is shown for context and not mapped in detail.`)}</p>`;
+    }],
+
+    lenses: [t("Lenses"), () => `
+      ${h2("layers", "▤", t("Lenses"))}
+      <p>${tx(`Los lentes vuelven a colorear el mapa según una sola medida. Los del censo se construyen por municipio: cada
+        hexágono toma el valor del municipio bajo su centro. La densidad reparte a los residentes rurales de cada municipio
+        según el área y a los urbanos según lo construido, así que los pueblos destacan. Los lentes de tierra miden la
+        cobertura dentro de cada hexágono.`,
+        `Lenses recolour the map by one measure. The census lenses are built per municipality: each hex takes the value of the
+        municipality under its centre. Density spreads each municipality's rural residents by area and its urban residents by
+        built-up land, so towns stand out. The land lenses measure the cover inside each hex.`)}</p>
+      <p>${tx(`La leyenda muestra cuántos hexágonos caen en cada valor. Pasa el cursor o arrastra sobre ella para ver solo ese
+        rango en el mapa.`, `The legend shows how many hexes fall at each value. Hover or drag on it to show only that range on the map.`)}</p>
+      ${(data.lenses.groups || [{ id: null, name: "" }]).map((gr) => {
+        const ls = data.lenses.lenses.filter((l) => !gr.id || l.group === gr.id);
         if (!ls.length) return "";
-        return `${g.name ? `<h3 class="grp">${icon(`g-${g.id}`, "", { size: 16 })} ${esc(g.name)}</h3>` : ""}${ls.map((l) => `
+        return `${gr.name ? `<h3 class="grp">${icon(`g-${gr.id}`, "", { size: 16 })} ${esc(gr.name)}</h3>` : ""}${ls.map((l) => `
           <div class="lens-entry"><div class="le-ic">${glyph(l, 26)}</div><div>
           <h4>${esc(l.name)}</h4><p>${esc(l.description)}<br>
           <i class="le-ramp" style="background:linear-gradient(90deg, ${(l.ramp || []).map(esc).join(",")})"></i>
-          <span class="muted">Scale: ${esc(l.scale)}, ${l.domain[0].toLocaleString()}–${l.domain[1].toLocaleString()} ${esc(l.unit)}${
-            l.higher_is === "good" ? " · higher is better" : l.higher_is === "bad" ? " · higher is worse" : ""}${l.source ? " · " + esc(srcName(l.source)) : ""}</span></p></div></div>`).join("")}`;
-      }).join("")}`,
-    Resources: () => {
-      const r = data.resources;
-      if (!r?.types?.length) return `${h2("resources", "⛏️", "Resources")}<p class="muted">This data build has no resources layer.</p>`;
-      const count = new Map();
-      for (const it of r.items || []) count.set(it.type, (count.get(it.type) || 0) + 1);
-      const cats = [...new Set(r.types.map((t) => t.category || "other"))];
-      return `
-      ${h2("resources", "⛏️", "Resources")}
-      <p>Resources mark the country's biggest power plants, mines and oil &amp; gas fields on the tiles where they are.
-      Only meaningful sites are shown: each type's threshold is in its description. When zoomed out, a hex shows its
-      highest-ranked resource; zoom in to see more. Press <b>R</b> to show or hide them.</p>
-      ${cats.map((c) => `<h4>${esc(CATEGORY[c] || c)}</h4><table class="res-table">
-        <tr><th></th><th>Type</th><th>What counts</th><th>Sites</th></tr>
-        ${r.types.filter((t) => (t.category || "other") === c).map((t) => `<tr>
-          <td class="ic"><span class="res-ic" style="background:${esc(t.color || "#24384f")};color:${inkOn(t.color)}">${glyph(t, 20)}</span></td>
-          <td class="nm"><b>${esc(t.name)}</b>${t.unit ? `<br><span class="muted">value in ${esc(t.unit)}</span>` : ""}</td>
-          <td>${esc(t.description || "")}<br><span class="muted">Source: ${esc(srcName(t.source))}</span></td>
-          <td class="num">${count.get(t.id) || 0}</td></tr>`).join("")}</table>`).join("")}`;
-    },
-    Sources: () => `
-      ${h2("pedia", "📖", "Sources")}
+          <span class="muted">${tx("Escala", "Scale")}: ${esc(l.scale === "log" ? t("log scale") : tx("lineal", "linear"))}, ${
+            l.format === "pct" ? `${Math.round(l.domain[0] * 100)}–${Math.round(l.domain[1] * 100)}%` : `${num(l.domain[0])}–${num(l.domain[1])}`} ${esc(l.unit || "")}${
+            l.higher_is === "good" ? ` · ${tx("más alto es mejor", "higher is better")}` : l.higher_is === "bad" ? ` · ${tx("más alto es peor", "higher is worse")}` : ""}${
+            l.source ? " · " + esc(srcName(l.source)) : ""}</span></p></div></div>`).join("")}`;
+      }).join("")}`],
+
+    sources: [tx("Fuentes", "Sources"), () => `
+      ${h2("pedia", "📖", tx("Fuentes", "Sources"))}
+      ${es ? `<p class="muted">Las descripciones de las fuentes están en inglés, como las publica el proceso de datos.</p>` : ""}
       ${data.sources.map((s) => `
         <h4>${esc(s.title)}</h4>
         <p>${esc(s.description)}<br>
         <span class="muted">${esc(s.publisher)} · ${esc(s.license)}${s.vintage ? " · " + esc(s.vintage) : ""} ·
-        <a href="${esc(s.homepage)}" target="_blank" rel="noopener">homepage</a></span></p>
-        <table>${(s.files || []).map((f) => `<tr><td><code>${esc(f.url)}</code></td><td class="muted" style="white-space:nowrap">${esc((f.retrieved || "").slice(0, 10))}<br>${((f.bytes || 0) / 1e6).toFixed(1)} MB</td></tr>`).join("")}</table>`).join("")}`,
+        <a href="${esc(s.homepage)}" target="_blank" rel="noopener">${tx("sitio", "homepage")}</a></span></p>
+        <table>${(s.files || []).map((f) => `<tr><td><code>${esc(f.url)}</code></td><td class="muted" style="white-space:nowrap">${esc((f.retrieved || "").slice(0, 10))}<br>${((f.bytes || 0) / 1e6).toFixed(1)} MB</td></tr>`).join("")}</table>`).join("")}`],
+
+    credits: [tx("Créditos", "Credits"), () => `
+      ${h2("pedia", "📖", tx("Créditos", "Credits"))}
+      <p>${tx(`rdciv está hecho a partir de <a href="https://karpathy.ai/usaciv" target="_blank" rel="noopener">usaciv</a>,
+        el mapa de Estados Unidos de Andrej Karpathy, publicado con licencia MIT. El código de rdciv sigue bajo la misma licencia.`,
+        `rdciv is built from <a href="https://karpathy.ai/usaciv" target="_blank" rel="noopener">usaciv</a>, Andrej Karpathy's
+        map of the United States, published under the MIT licence. rdciv's code stays under the same licence.`)}</p>
+      <h4>${tx("Datos", "Data")}</h4>
+      <ul>
+        <li>${tx("Población", "Population")}: © Oficina Nacional de Estadística (ONE), X Censo Nacional de Población y Vivienda 2022.</li>
+        <li>${tx("Límites", "Boundaries")}: ONE, ${tx("distribuidos por", "distributed by")} OCHA (COD-AB), CC BY-IGO 3.0.</li>
+        <li>${tx("Cobertura del suelo", "Land cover")}: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0.</li>
+        <li>${tx("Ríos", "Rivers")}: © ${tx("colaboradores de", "")} OpenStreetMap${tx("", " contributors")}, ODbL 1.0.</li>
+        <li>${tx("Cabeceras", "Head towns")}: GeoNames, CC BY 4.0.</li>
+        <li>${tx("Elevación", "Elevation")}: NOAA ETOPO 2022, ${tx("dominio público", "public domain")}.</li>
+        <li>${tx("Haití, lagos", "Haiti, lakes")}: Natural Earth, ${tx("dominio público", "public domain")}.</li>
+      </ul>`],
   };
 
-  const show = (name) => {
-    if (!pages[name]) name = "About this map";
-    body.innerHTML = pages[name]();
+  const show = (id) => {
+    if (!pages[id]) id = "about";
+    body.innerHTML = pages[id][1]();
     body.scrollTop = 0;
     nav.querySelectorAll("button").forEach((b) => {
-      const on = b.dataset.page === name;
+      const on = b.dataset.page === id;
       b.classList.toggle("active", on);
       b.setAttribute("aria-current", on ? "page" : "false");
     });
   };
-  nav.innerHTML = `<div class="hd">Almanac</div>` + Object.keys(pages).map((p) => `<button data-page="${esc(p)}">${esc(p)}</button>`).join("");
+  nav.innerHTML = `<div class="hd">${esc(t("Almanac"))}</div>` + Object.entries(pages).map(([id, [title]]) => `<button data-page="${id}">${esc(title)}</button>`).join("");
   nav.onclick = (e) => {
     const b = e.target.closest("button[data-page]");
     if (b) show(b.dataset.page);
@@ -161,7 +204,7 @@ export function initPedia(data) {
   });
 
   return {
-    open(page = "About this map") {
+    open(page = "about") {
       if (modal.hidden) restoreFocus = document.activeElement;
       show(page);
       modal.hidden = false;

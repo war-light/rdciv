@@ -1,8 +1,9 @@
 """Small, dependency-free geometry helpers.
 
-Everything on the map lives in "map km": an Albers equal-area projection of the
-contiguous US, shifted so the top-left of the map is (0, 0) and y points *down*
-(like screen coordinates). Both the hex grid and the browser use this space.
+Everything on the map lives in "map km": an Albers equal-area projection fitted
+to the Dominican Republic, shifted so the top-left of the map is (0, 0) and y
+points *down* (like screen coordinates). Both the hex grid and the browser use
+this space.
 """
 
 from __future__ import annotations
@@ -17,10 +18,14 @@ from typing import IO, Iterable, Iterator
 R_EARTH_KM = 6371.0088
 
 
-class Albers:
-    """Albers equal-area conic, standard USGS parameters for the lower 48."""
+# Standard parallels at 1/6 and 5/6 of the country's latitude span (17.5°–19.95°), centred on its middle.
+DR_ALBERS = {"lat1": 17.9, "lat2": 19.55, "lat0": 18.7, "lon0": -70.2}
 
-    def __init__(self, lat1=29.5, lat2=45.5, lat0=37.5, lon0=-96.0):
+
+class Albers:
+    """Albers equal-area conic on a sphere (km), by default fitted to the Dominican Republic."""
+
+    def __init__(self, lat1=DR_ALBERS["lat1"], lat2=DR_ALBERS["lat2"], lat0=DR_ALBERS["lat0"], lon0=DR_ALBERS["lon0"]):
         p1, p2, p0 = map(math.radians, (lat1, lat2, lat0))
         self.lon0 = math.radians(lon0)
         self.n = (math.sin(p1) + math.sin(p2)) / 2
@@ -41,61 +46,33 @@ class Albers:
         return math.degrees(self.lon0 + theta / self.n), math.degrees(math.asin(max(-1.0, min(1.0, s))))
 
 
-class AlbersEllipsoid:
-    """Ellipsoidal Albers equal-area (Snyder 1987, eqs. 14-3..14-6), output in metres.
-
-    Defaults are EPSG:5070 (NAD83 / Conus Albers): GRS80, lat0 23, lon0 -96,
-    standard parallels 29.5 and 45.5. Used to look up rasters such as NLCD.
-    """
-
-    def __init__(self, lat1=29.5, lat2=45.5, lat0=23.0, lon0=-96.0, a=6378137.0, inv_f=298.257222101):
-        f = 1 / inv_f
-        self.a = a
-        self.e2 = f * (2 - f)
-        self.e = math.sqrt(self.e2)
-        self.lon0 = math.radians(lon0)
-        p1, p2, p0 = map(math.radians, (lat1, lat2, lat0))
-        m1, m2 = self._m(p1), self._m(p2)
-        q1, q2, q0 = self._q(p1), self._q(p2), self._q(p0)
-        self.n = (m1 * m1 - m2 * m2) / (q2 - q1)
-        self.c = m1 * m1 + self.n * q1
-        self.rho0 = a * math.sqrt(self.c - self.n * q0) / self.n
-
-    def _m(self, phi: float) -> float:
-        s = math.sin(phi)
-        return math.cos(phi) / math.sqrt(1 - self.e2 * s * s)
-
-    def _q(self, phi: float) -> float:
-        s, e = math.sin(phi), self.e
-        return (1 - self.e2) * (s / (1 - self.e2 * s * s) - math.log((1 - e * s) / (1 + e * s)) / (2 * e))
-
-    def __call__(self, lon: float, lat: float) -> tuple[float, float]:
-        rho = self.a * math.sqrt(self.c - self.n * self._q(math.radians(lat))) / self.n
-        theta = self.n * (math.radians(lon) - self.lon0)
-        return rho * math.sin(theta), self.rho0 - rho * math.cos(theta)
-
-
 @dataclass
 class MapProjection:
-    """lon/lat → map km (origin top-left, y down)."""
+    """lon/lat → map km (origin top-left, y down). The Albers parameters travel with it (to_dict), so a builder
+    that rebuilds the projection from the _world interim can never pair old offsets with new parallels."""
 
     min_x: float
     max_y: float
     margin: float
+    lat1: float = DR_ALBERS["lat1"]
+    lat2: float = DR_ALBERS["lat2"]
+    lat0: float = DR_ALBERS["lat0"]
+    lon0: float = DR_ALBERS["lon0"]
 
     def __post_init__(self):
-        self._albers = Albers()
+        self.albers = Albers(self.lat1, self.lat2, self.lat0, self.lon0)
 
     def __call__(self, lon: float, lat: float) -> tuple[float, float]:
-        x, y = self._albers(lon, lat)
+        x, y = self.albers(lon, lat)
         return x - self.min_x + self.margin, self.max_y - y + self.margin
 
     def inverse(self, x: float, y: float) -> tuple[float, float]:
         """map km → (lon, lat)."""
-        return self._albers.inverse(x + self.min_x - self.margin, self.max_y + self.margin - y)
+        return self.albers.inverse(x + self.min_x - self.margin, self.max_y + self.margin - y)
 
     def to_dict(self) -> dict:
-        return {"min_x": self.min_x, "max_y": self.max_y, "margin": self.margin}
+        return {"min_x": self.min_x, "max_y": self.max_y, "margin": self.margin,
+                "lat1": self.lat1, "lat2": self.lat2, "lat0": self.lat0, "lon0": self.lon0}
 
 
 def ring_contains(ring: list[tuple[float, float]], x: float, y: float) -> bool:

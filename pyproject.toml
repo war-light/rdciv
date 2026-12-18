@@ -1,9 +1,13 @@
 [project]
-name = "usaciv"
+name = "rdciv"
 version = "0.1.0"
-description = "A Civilization-style visualizer of the real United States"
+description = "The Dominican Republic as a hex strategy map, built from public data"
 requires-python = ">=3.11"
 dependencies = []  # standard library only, on purpose
+
+[dependency-groups]
+# Screenshots only (tools/shoot.py); the pipeline and the site need nothing.
+dev = ["playwright==1.65.2"]
 
 [tool.uv]
 package = false

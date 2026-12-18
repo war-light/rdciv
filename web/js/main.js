@@ -19,6 +19,7 @@ import { resourceFilterSig, layerActive, layerError, Z as LAYER_Z } from "./rend
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { initHelp } from "./app/help.js";
+import { t, L, LANG, setLang, translatePage, localize } from "./i18n.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
@@ -35,7 +36,7 @@ async function loadJSON(name, optional = false) {
 
 // Optional data files (docs/DATA_CONTRACTS.md). Small map-layer files are fetched right after the first frame; the
 // others only when something asks for them (app.loadData(name)). A missing file (404) loads as null.
-const EAGER_DATA = ["infrastructure", "military", "wonders", "trade"];
+const EAGER_DATA = [];
 const DATA_NAME = /^[a-z0-9_-]+$/;
 
 // render/snapshot.js draws a whole view into any canvas; optional, with a local fallback.
@@ -50,11 +51,17 @@ const SELECT_ANIM_MS = 33; // ~30 fps while a state's border highlight animates
 const isMobile = () => matchMedia("(max-width: 700px)").matches;
 
 async function main() {
-  const [world, cities, nation, lenses, sources, resources, statesData] = await Promise.all([
+  translatePage();
+  const [world, cities, nation, lenses, sources, resources, statesData, muniData] = await Promise.all([
     loadJSON("world"), loadJSON("cities"), loadJSON("nation"),
-    loadJSON("lenses", true), loadJSON("sources", true), loadJSON("resources", true), loadJSON("states", true),
+    loadJSON("lenses", true), loadJSON("sources", true), null /* no resources layer in rdciv */, loadJSON("states", true),
+    loadJSON("municipalities", true),
   ]);
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
+  // The data carries Spanish next to English (name / name_es); the page's language wins everywhere downstream.
+  localize(lensFile.groups, lensFile.lenses, lensFile.lenses.flatMap((l) => l.categories || []), sources || [],
+    ...Object.values(world.tables || {}).filter(Array.isArray));
+  if (world.tables && LANG !== "en" && world.tables[`notes_${LANG}`]) world.tables.notes = world.tables[`notes_${LANG}`];
   const w = prepareWorld(world, cities, { resources });
   const state = {
     cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,
@@ -290,7 +297,7 @@ async function main() {
   // --- view ----------------------------------------------------------------------------------------------------
   // Home view: the land's bounding box framed in the visible area (below the top bar, above the mobile dock), with
   // extra room left and right so the coastal city banners (~120 px, centred on the city) are not clipped.
-  const HOME_M = 190; // fallback frame if the world has no owned cells: world.json margin is 200 km
+  const HOME_M = 25; // fallback frame if the world has no owned cells: world.json margin is 30 km
   const HOME_PAD_X = 92;
   const HOME_PAD_Y = 26;
   const landBox = (() => {
@@ -309,7 +316,7 @@ async function main() {
   })();
   // Portrait phones: the whole country would be a thin strip between big bands of fog, so start closer in.
   const isPortraitPhone = () => cam.w <= 700 && cam.h > cam.w * 1.15;
-  const PORTRAIT_ZOOM = 1.3; // the country fills the width (Maine and Washington crop a little; banners stay on screen)
+  const PORTRAIT_ZOOM = 1.3; // the country fills the width (the far ends crop a little; banners stay on screen)
   // The scale that frames the whole land in the visible area (URL zoom levels are relative to it).
   const fitIn = (a, padFrac = 0.1) => {
     const padX = Math.min(HOME_PAD_X, (a.x1 - a.x0) * padFrac);
@@ -440,7 +447,7 @@ async function main() {
   }
 
   function focusCity(city) {
-    const s = Math.min(cam.maxScale, Math.max(cam.scale, 0.8));
+    const s = Math.min(cam.maxScale, Math.max(cam.scale, fitScale() * 4)); // close enough to see the town
     flyToVisible(w.grid.cx(city.cell), w.grid.cy(city.cell), s);
   }
 
@@ -486,7 +493,7 @@ async function main() {
     const a = visibleArea(true);
     const pad = 36;
     const s = Math.min((a.x1 - a.x0 - 2 * pad) / (b.x1 - b.x0), (a.y1 - a.y0 - 2 * pad) / (b.y1 - b.y0));
-    flyToVisible((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, Math.min(2.2, Math.max(fitScale(), s * 0.85))); // a little context around it
+    flyToVisible((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, Math.min(fitScale() * 8, Math.max(fitScale(), s * 0.85))); // a little context around it
   }
 
   // --- lens ------------------------------------------------------------------------------------------------------
@@ -530,19 +537,20 @@ async function main() {
     announceEl.textContent = "";
     setTimeout(() => (announceEl.textContent = text), 30);
   };
-  const stateName = (idx) => states?.[idx]?.name || w.raw.states[idx]?.name || "State";
+  const stateName = (idx) => states?.[idx]?.name || w.raw.states[idx]?.name || t("Province");
 
   function describeCanvas() {
-    const parts = ["Hex map of the contiguous United States", state.lens ? `coloured by the ${state.lens.name} lens` : "showing terrain"];
-    if (state.selectedCity) parts.push(`${state.selectedCity.name} selected`);
-    else if (state.selectedState != null) parts.push(`${stateName(state.selectedState)} selected`);
+    const parts = [t("Hex map of the Dominican Republic"), state.lens ? L(state.lens, "name") : t("Terrain")];
+    if (state.selectedCity) parts.push(state.selectedCity.name);
+    else if (state.selectedState != null) parts.push(stateName(state.selectedState));
     canvas.setAttribute("aria-label", parts.join(", "));
   }
 
+  const municipalities = muniData?.municipalities || null;
   const panelCtx = () => ({
-    w, nation, states, cities,
+    w, nation, states, cities, municipalities,
     onClose: () => clearSelection(),
-    onPedia: () => pedia.open("Yields"),
+    onPedia: () => pedia.open("census"),
     onState: (idx) => selectState(idx, { fly: true }),
     onCity: (city) => selectCity(city, { fly: true }),
   });
@@ -572,7 +580,7 @@ async function main() {
     state.selectedCity = null;
     state.selectedState = null;
     app.panels.close();
-    if (had) announce("Selection closed.");
+    if (had) announce("✕");
     afterSelect();
   }
 
@@ -660,12 +668,19 @@ async function main() {
     if (b) b.innerHTML = html;
     return b;
   };
-  setBtn("btn-share", `${icon("share", "🔗", { size: 15 })}<span class="lbl">Share</span>`);
+  setBtn("btn-share", `${icon("share", "🔗", { size: 15 })}<span class="lbl">${t("Share")}</span>`);
   setBtn("btn-help", icon("help", "?", { size: 15 }));
-  setBtn("btn-pedia", `${icon("pedia", "📖", { size: 16 })}<span class="lbl">Almanac</span>`);
+  setBtn("btn-pedia", `${icon("pedia", "📖", { size: 16 })}<span class="lbl">${t("Almanac")}</span>`);
+  const langBtn = setBtn("btn-lang", LANG === "es" ? "EN" : "ES");
+  if (langBtn) {
+    langBtn.title = LANG === "es" ? "Read in English" : "Leer en español";
+    langBtn.setAttribute("aria-label", langBtn.title);
+    langBtn.lang = LANG === "es" ? "en" : "es";
+    langBtn.onclick = () => setLang(LANG === "es" ? "en" : "es");
+  }
   const searchIc = document.querySelector(".search-ic");
   if (searchIc) searchIc.innerHTML = icon("search", "🔍", { size: 14 });
-  document.querySelector(".search-kbd")?.setAttribute("title", "Press / or Ctrl K to search");
+  document.querySelector(".search-kbd")?.setAttribute("title", t("Search provinces and towns (/ or Ctrl K)"));
 
   const search = initSearch({
     cities,
@@ -786,7 +801,7 @@ async function main() {
     beforeCopy: () => url.flush(),
     fileName: () => {
       const sel = shareInfo().selection;
-      return `united-states-${state.lens?.id || "terrain"}${sel ? "-" + slug(sel.name) : ""}.png`;
+      return `rdciv-${state.lens?.id || "terrain"}${sel ? "-" + slug(sel.name) : ""}.png`;
     },
     onToast: toast,
   });
@@ -838,7 +853,7 @@ async function main() {
       const on = !document.body.classList.contains("minimap-on");
       document.body.classList.toggle("minimap-on", on);
       mmBtn.setAttribute("aria-pressed", String(on));
-      mmBtn.setAttribute("aria-label", on ? "Hide the minimap" : "Show the minimap");
+      mmBtn.setAttribute("aria-label", on ? t("Hide the minimap") : t("Show the minimap"));
       minimap.draw();
     };
   }
@@ -1275,5 +1290,5 @@ main().catch((err) => {
   const el = document.getElementById("loading");
   if (!el) return;
   el.classList.add("error");
-  el.textContent = `Could not load the map data (${err.message}). Run "uv run python -m pipeline all" and serve web/ over HTTP.`;
+  el.textContent = t("Could not load the map data ({e}).", { e: err.message });
 });

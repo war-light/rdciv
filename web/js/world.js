@@ -110,7 +110,7 @@ export function prepareWorld(world, cities, extras = {}) {
   return prepared;
 }
 
-export const isCapital = (city) => (city.capital != null ? !!city.capital : city.id === "47900");
+export const isCapital = (city) => !!city.capital;
 
 // --- tile colours ---------------------------------------------------------------------------------------------
 
@@ -131,7 +131,7 @@ function landRGB(w, i) {
   }
   if (cv > 0) {
     // Subtle elevation tint: high country goes dustier and paler.
-    const t = Math.max(0, Math.min(1, (elev[i] - 300) / 2800));
+    const t = Math.max(0, Math.min(1, (elev[i] - 200) / 2000)); // the Cordillera Central tops out near 2500 m (hex mean)
     c = mix(c, [176, 160, 128], t * 0.28);
   }
   const rel = w.relief[i];
@@ -289,12 +289,13 @@ function computeStateLabels(w) {
     };
     const depth = (dist[a] + 0.7) * 2 * grid.H; // how thick the state is at the anchor
     const name = states[s].name.toUpperCase();
+    const k = grid.R / 25; // label sizes are in km, tuned on usaciv's 25 km hexes
     // Try the PCA angle (slightly preferred), horizontal and halfway; keep the largest text that stays inside.
     const tries = [angle, 0, angle / 2].filter((t, k, arr) => arr.findIndex((u) => Math.abs(u - t) < 0.03) === k);
     const bestFit = (text) => {
       let pick = null;
       for (const ang of tries) {
-        const f = fitAlong(w, s, a, ang, text, Math.min(0.62 * across(ang), 0.75 * depth, 150));
+        const f = fitAlong(w, s, a, ang, text, Math.min(0.62 * across(ang), 0.75 * depth, 150 * k));
         const score = f.size * (ang === angle ? 1.1 : 1);
         if (!pick || score > pick.score) pick = { ...f, text, angle: ang, score };
       }
@@ -302,9 +303,9 @@ function computeStateLabels(w) {
     };
     let pick = bestFit(name);
     // Names that cannot be set at a readable size fall back to the postal code (capped, so it stays modest).
-    if (pick.size < 18 && states[s].abbr) {
+    if (pick.size < 18 * k && states[s].abbr) {
       pick = bestFit(states[s].abbr);
-      pick.size = Math.min(pick.size, 40);
+      pick.size = Math.min(pick.size, 40 * k);
     }
     labels.push({ state: s, text: pick.text, x: pick.x, y: pick.y, angle: pick.angle, size: pick.size, depth: dist[a] });
   }
