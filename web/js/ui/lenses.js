@@ -304,7 +304,7 @@ export function initLensDock(opts) {
         <canvas class="lg-hist" aria-hidden="true"></canvas>
         <div class="ramp" style="background:linear-gradient(90deg, ${l.ramp.map(esc).join(",")})"><div class="band-mark" hidden></div></div>
       </div>
-      <div class="ticks">${ticks}</div>
+      <div class="ticks" title="${esc(tr("Colours span the 2nd to 98th percentile of hexes; values beyond take the end colour."))}">${ticks}</div>
       ${l.unit ? `<div class="lg-unit">${esc(l.unit)}</div>` : ""}
       <div class="lg-meta">${hib}<span class="src">${l.unit ? esc(l.unit) + " · " : ""}${sourceLine(l)}</span></div>
       <div class="lg-hint" aria-live="polite">${tr("Hover or drag the scale to show only that range")}</div>`;

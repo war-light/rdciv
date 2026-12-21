@@ -47,6 +47,8 @@ class OneBoundaries(Source):
         license="CC BY-IGO 3.0",
         description="The outlines of the Distrito Nacional, the 31 provinces and 155 municipalities. They decide which "
         "province and municipality each hex belongs to, and where the coast is.",
+        description_es="Los límites del Distrito Nacional, las 31 provincias y los 155 municipios. Deciden a qué provincia "
+        "y municipio pertenece cada hexágono, y dónde está la costa.",
         used_for=["Map: land and sea", "Province borders", "Municipality of each hex"],
     )
 

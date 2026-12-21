@@ -47,8 +47,6 @@ def percentile_domain(values: list, log: bool) -> list[float] | None:
     return [lo, hi] if hi > lo else [lo, nice(vals[-1], True)]
 
 
-DOMAIN_NOTE = " Colours span the 2nd–98th percentile of hexes; values beyond are drawn at the end colours."
-DOMAIN_NOTE_ES = " Los colores abarcan del percentil 2 al 98 de los hexágonos; los valores fuera de ese rango se pintan con los colores de los extremos."
 CENSUS = "ONE, X Censo Nacional de Población y Vivienda 2022"
 
 # Municipal lenses: id → (value from summed census counts, metadata).
@@ -99,8 +97,8 @@ MUNICIPAL_LENSES = {
             "group": "life", "name": "Piped water", "name_es": "Agua del acueducto", "icon": "l-home", "emoji": "🚰",
             "unit": "households with mains water inside the home", "unit_es": "hogares con agua del acueducto dentro de la vivienda",
             "higher_is": "good", "ramp": ["#0b2a2e", "#165a5c", "#2f8f83", "#7cc29a", "#d4ecb0", "#ffffe0"],
-            "description": f"Share of households whose water for domestic use comes from the public mains, piped inside the home ({CENSUS}, Volume II, table 14). Mains water in the yard, standpipes, wells, rain and trucks count as not.",
-            "description_es": f"Proporción de hogares cuya agua de uso doméstico viene del acueducto, dentro de la vivienda ({CENSUS}, volumen II, cuadro 14). El acueducto en el patio, las llaves públicas, los pozos, la lluvia y los camiones cuentan como no.",
+            "description": f"Share of households whose water for domestic use comes from the public mains, piped inside the home ({CENSUS}, Volume II, table 14). Mains water in the yard, standpipes, wells, rain and trucks don't count.",
+            "description_es": f"Proporción de hogares cuya agua de uso doméstico viene del acueducto, dentro de la vivienda ({CENSUS}, volumen II, cuadro 14). El acueducto en el patio, las llaves públicas, los pozos, la lluvia y los camiones no cuentan.",
         },
     ),
 }
@@ -203,9 +201,8 @@ def build() -> None:
                        "values": values})
 
     for lens in lenses:
+        # The 2nd–98th percentile domain is explained once, in the Almanac and the legend, not in each description.
         lens["domain"] = percentile_domain(lens["values"], lens["scale"] == "log")
-        lens["description"] += DOMAIN_NOTE
-        lens["description_es"] += DOMAIN_NOTE_ES
 
     groups = [g for g in GROUPS if any(l["group"] == g["id"] for l in lenses)]
     write_web("lenses.json", {"vintage": census_payload["vintage"], "groups": groups, "lenses": lenses})

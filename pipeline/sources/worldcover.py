@@ -25,7 +25,9 @@ class WorldCover(Source):
         license="CC BY 4.0 (© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) "
         "processed by ESA WorldCover consortium)",
         description="Global land cover from Sentinel-1 and Sentinel-2 at 10 m. The map reads the files' own reduced "
-        "copy at about 150 m, which still puts about a thousand pixels in each hex.",
+        "copy at about 150 m and samples it every 0.5 km inside each hex (about 90 points).",
+        description_es="Cobertura del suelo mundial de Sentinel-1 y Sentinel-2 a 10 m. El mapa lee la copia reducida que "
+        "traen los propios archivos, a unos 150 m, y la muestrea cada 0,5 km dentro de cada hexágono (unos 90 puntos).",
         used_for=["Land cover of each hex (forest, farmland, scrub, towns…)", "Land lenses"],
     )
 

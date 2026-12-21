@@ -432,7 +432,7 @@ def check_sources(r: Report, doc) -> set | None:
         r.fail("sources.json: expected a list")
         return None
     fails_before = r.count("FAIL")
-    keys = ["id", "title", "publisher", "homepage", "license", "description", "used_for", "vintage", "files"]
+    keys = ["id", "title", "publisher", "homepage", "license", "description", "description_es", "used_for", "vintage", "files"]
     ids = set()
     for s in doc:
         what = f"sources.json {s.get('id') if isinstance(s, dict) else s!r}"

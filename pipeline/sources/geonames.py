@@ -19,6 +19,8 @@ class GeoNames(Source):
         license="CC BY 4.0",
         description="Names and coordinates of populated places. Each municipality's city is drawn at its head town "
         "(cabecera), found here by name inside the municipality.",
+        description_es="Nombres y coordenadas de lugares poblados. Cada municipio se dibuja en su cabecera, que se busca "
+        "aquí por nombre dentro del municipio.",
         used_for=["Where each city is drawn"],
     )
 

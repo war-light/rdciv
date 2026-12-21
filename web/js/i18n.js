@@ -158,7 +158,8 @@ const ES = {
   "This help": "Esta ayuda",
   "Close help, search, Almanac, then the panel": "Cerrar la ayuda, la búsqueda, el Almanaque y luego el panel",
   "Close help": "Cerrar la ayuda",
-  "Every number traces back to public data: open the <b>Almanac</b> for sources.": "Cada número viene de datos públicos: abre el <b>Almanaque</b> para ver las fuentes.",
+  "The <b>Almanac</b> lists the source of every number.": "El <b>Almanaque</b> dice de dónde sale cada número.",
+  "Colours span the 2nd to 98th percentile of hexes; values beyond take the end colour.": "Los colores van del percentil 2 al 98 de los hexágonos; los valores fuera de ese rango toman el color del extremo.",
   "Built on <a href=\"https://karpathy.ai/usaciv\" target=\"_blank\" rel=\"noopener\">usaciv</a> by Andrej Karpathy (MIT).": "Hecho sobre <a href=\"https://karpathy.ai/usaciv\" target=\"_blank\" rel=\"noopener\">usaciv</a> de Andrej Karpathy (MIT).",
   // share
   "Copy link": "Copiar enlace",

@@ -27,6 +27,7 @@ class SourceInfo:
     homepage: str
     license: str
     description: str
+    description_es: str
     used_for: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:

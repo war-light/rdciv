@@ -6,7 +6,7 @@
 
 ![La República Dominicana dibujada como un mapa de estrategia 4X: terreno en hexágonos, ríos, nombres de provincias y estandartes de municipios](docs/images/hero.jpg)
 
-Un visualizador (no un juego) que dibuja la República Dominicana **real** como un mapa de estrategia por turnos. El
+Un visualizador (no un juego) que dibuja la República Dominicana como un mapa de estrategia por turnos. El
 terreno en hexágonos sale de datos de elevación y de cobertura del suelo. Los 158 municipios del Censo 2022 aparecen
 como pueblos con su población. Hay lentes del censo y de la tierra, y cada número lleva a su fuente pública en el
 **Almanaque** de la aplicación. La página está en español y en inglés (botón `EN` / `ES`).
@@ -32,8 +32,8 @@ necesitan claves.
   lomas, montañas y los picos de la Cordillera Central. Ríos de OpenStreetMap, costas suavizadas, colores de
   provincia. Haití aparece bajo una niebla, como contexto.
 - **Provincias.** Las 31 provincias y el Distrito Nacional, con población, superficie, densidad, población urbana,
-  internet, estudios, agua del acueducto, hogares y cobertura del suelo, y su lugar entre las 32.
-- **Municipios.** Los 158 municipios del censo, cada uno en su cabecera, con las mismas cifras y su lugar entre
+  internet, estudios, agua del acueducto, hogares y cobertura del suelo, y su puesto entre las 32.
+- **Municipios.** Los 158 municipios del censo, cada uno en su cabecera, con las mismas cifras y su puesto entre
   los 158.
 - **Lentes.** Densidad de población, población urbana, internet, universitarios, sin instrucción, acueducto, bosque,
   cultivos y pastos, y superficie construida. La leyenda es un histograma que se puede filtrar.
@@ -80,7 +80,7 @@ Internet Archive (las URL están en `pipeline/sources/one_census.py`).
 
 ## English
 
-A visualizer (not a game) that draws the **real** Dominican Republic like a turn-based strategy map, adapted from
+A visualizer (not a game) that draws the Dominican Republic like a turn-based strategy map, adapted from
 Andrej Karpathy's [usaciv](https://karpathy.ai/usaciv) (MIT). The page opens in Spanish; the `EN` button (or
 `?lang=en`) switches to English and is remembered.
 

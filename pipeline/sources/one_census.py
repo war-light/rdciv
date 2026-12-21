@@ -100,6 +100,10 @@ class OneCensus(Source):
         description="Population by municipality and province on census day (10–23 November 2022), with urban and "
         "rural residents, internet use, schooling and household water supply. Downloaded from the Internet "
         "Archive's copies of ONE's tables, as one.gob.do blocks scripted downloads.",
+        description_es="Población por municipio y provincia el día del censo (10 al 23 de noviembre de 2022), con "
+        "residentes urbanos y rurales, uso de internet, nivel de instrucción y abastecimiento de agua de los hogares. Los "
+        "cuadros de la ONE se descargan de las copias del Internet Archive, porque one.gob.do bloquea las descargas "
+        "automáticas.",
         used_for=["Population of municipalities, provinces and the country", "Cities", "Population lens",
                   "Urban, internet, university and piped-water lenses"],
     )

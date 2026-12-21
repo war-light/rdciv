@@ -22,6 +22,9 @@ class Etopo(Source):
         license="Public domain (U.S. Government work)",
         description="Land elevation and sea depth, sampled every 30 arc-seconds (~0.9 km). Each hex's relief (flat, "
         "hills, mountains, peaks) comes from the mean and roughness of the land samples in and around it.",
+        description_es="Elevación de la tierra y profundidad del mar, muestreadas cada 30 segundos de arco (~0,9 km). El "
+        "relieve de cada hexágono (llano, lomas, montañas, cumbres) sale de la media y la rugosidad de las muestras de "
+        "tierra en él y a su alrededor.",
         used_for=["Relief (hills, mountains)", "Hill-shading", "Sea depth"],
     )
 

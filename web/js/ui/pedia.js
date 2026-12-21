@@ -25,38 +25,44 @@ export function initPedia(data) {
   const pages = {
     about: [tx("Sobre este mapa", "About this map"), () => `
       ${h2("pedia", "📖", tx("Sobre este mapa", "About this map"))}
-      ${tx(`<p>Esta es la República Dominicana real, dibujada como un juego de estrategia. No hay nada inventado: cada
-        hexágono, pueblo y número sale de datos públicos, que se listan en <i>Fuentes</i>.</p>
-        <h4>Cómo está hecho</h4>
-        <p>El país se proyecta (Albers de áreas iguales) y se corta en ${g.cols}×${g.rows} hexágonos de ${g.radius * 2} km de
-        punta a punta. Cada hexágono pertenece a la provincia y al municipio que tiene bajo su centro. El relieve sale de la
-        elevación dentro y alrededor de cada hexágono, y el color de la cobertura del suelo que domina en él.</p>
-        <p>Los <b>pueblos</b> del mapa son los ${n.municipalities ?? 158} municipios del Censo 2022, cada uno dibujado en su
-        cabecera. Sus números son los del municipio entero, con su campo, no solo los del pueblo.</p>`,
-      `<p>This is the real Dominican Republic, drawn like a strategy game. Nothing is invented: every hex, town and number
-        comes from public data, listed under <i>Sources</i>.</p>
-        <h4>How it's built</h4>
-        <p>The country is projected (Albers equal-area) and cut into ${g.cols}×${g.rows} hexes, each ${g.radius * 2} km corner
-        to corner. Each hex belongs to the province and municipality under its centre. Relief comes from the elevation in and
-        around each hex, and the colour from the land cover that dominates it.</p>
-        <p>The <b>towns</b> on the map are the ${n.municipalities ?? 158} municipalities of the 2022 census, each drawn at its head
-        town (cabecera). Their numbers are the whole municipality's, countryside included, not just the town's.</p>`)}
+      ${tx(`<p>La República Dominicana en ${g.cols}×${g.rows} hexágonos de ${g.radius * 2} km de punta a punta, a partir del
+        Censo 2022 de la ONE, la elevación de ETOPO 2022 y la cobertura del suelo de ESA WorldCover. Todas las fuentes
+        están en <i>Fuentes</i>.</p>
+        <h4>Hexágonos</h4>
+        <p>Cada hexágono es de la provincia y el municipio que quedan bajo su centro. Su relieve depende de la elevación en
+        él y en sus vecinos; su color, del tipo de suelo que más tierra ocupa. Más en <i>Terreno</i>.</p>
+        <h4>Pueblos</h4>
+        <p>Cada pueblo es uno de los ${n.municipalities ?? 158} municipios del censo, dibujado en su cabecera. Sus cifras son
+        las del municipio completo, zona rural incluida.</p>`,
+      `<p>The Dominican Republic in ${g.cols}×${g.rows} hexes, ${g.radius * 2} km corner to corner, built from ONE's 2022
+        census, ETOPO 2022 elevation and ESA WorldCover land cover. Every source is listed under <i>Sources</i>.</p>
+        <h4>Hexes</h4>
+        <p>Each hex belongs to the province and municipality under its centre. Its relief depends on the elevation in it and
+        its neighbours; its colour, on the land cover that takes up most of its land. More under <i>Terrain</i>.</p>
+        <h4>Towns</h4>
+        <p>Each town is one of the census's ${n.municipalities ?? 158} municipalities, drawn at its head town (cabecera). Its
+        figures are the whole municipality's, rural areas included.</p>`)}
       <h4>${esc(t("Controls"))}</h4>
-      <p>${tx(`Arrastra o usa las flechas / WASD para moverte · rueda, +/– o doble clic para acercar · clic en un pueblo o
-        en una provincia para abrirlo · / o ⌘K para buscar · L para cambiar de lente · ? para todos los atajos · Esc para cerrar.`,
-        `Drag or arrow keys / WASD to pan · scroll, +/– or double-click to zoom · click a town or a province to open it ·
-        / or ⌘K to search · L to cycle lenses · ? for all shortcuts · Esc to close.`)}</p>
-      <p>${tx(`La barra de direcciones siempre tiene un enlace a lo que estás viendo (lente, selección y vista); usa
-        <i>Compartir</i> para copiarlo o para descargar una imagen.`,
-        `The address bar always holds a link to what you're looking at (lens, selection and view); use <i>Share</i> to copy it
-        or to download a picture.`)}</p>`],
+      <table>${(es ? [
+        ["Moverse", "Arrastrar, flechas o WASD"], ["Acercar", "Rueda, +/– o doble clic"],
+        ["Abrir un pueblo o una provincia", "Clic"], ["Buscar", "/ o ⌘K"], ["Cambiar de lente", "L"],
+        ["Ver todos los atajos", "?"], ["Cerrar", "Esc"],
+      ] : [
+        ["Pan", "Drag, arrow keys or WASD"], ["Zoom", "Scroll, +/– or double-click"],
+        ["Open a town or a province", "Click"], ["Search", "/ or ⌘K"], ["Next lens", "L"],
+        ["All shortcuts", "?"], ["Close", "Esc"],
+      ]).map(([what, how]) => `<tr><td class="nm"><b>${what}</b></td><td>${how}</td></tr>`).join("")}</table>
+      <p>${tx(`La dirección de la página guarda el lente, la selección y la vista, así que quien abra el enlace ve lo mismo
+        que tú. <i>Compartir</i> lo copia o descarga una imagen.`,
+        `The page address keeps the lens, selection and view, so anyone who opens the link sees what you see. <i>Share</i>
+        copies it or downloads a picture.`)}</p>`],
 
     census: [tx("Censo 2022", "Census 2022"), () => `
       ${h2("pop", "👥", tx("Censo 2022", "Census 2022"))}
-      <p>${tx(`Las cifras de población vienen del <b>X Censo Nacional de Población y Vivienda 2022</b> de la Oficina Nacional
-        de Estadística (ONE): ${num(n.population)} residentes, ${num(n.households)} hogares.`,
-        `The population figures come from the <b>X Censo Nacional de Población y Vivienda 2022</b> (the 10th national census
-        of population and housing) by the Oficina Nacional de Estadística (ONE): ${num(n.population)} residents,
+      <p>${tx(`Las cifras de población son del <b>X Censo Nacional de Población y Vivienda 2022</b> de la Oficina Nacional
+        de Estadística (ONE): ${num(n.population)} residentes en ${num(n.households)} hogares.`,
+        `Population figures are from the <b>X Censo Nacional de Población y Vivienda 2022</b> (the 10th national census of
+        population and housing) by the Oficina Nacional de Estadística (ONE): ${num(n.population)} residents in
         ${num(n.households)} households.`)}</p>
       <table>
         <tr><td class="nm"><b>${esc(t("Urban residents"))}</b></td><td>${tx("Residentes en zonas que el censo clasifica como urbanas.", "Residents of zones the census classes as urban.")}</td></tr>
@@ -76,14 +82,14 @@ export function initPedia(data) {
 
     provinces: [tx("Provincias", "Provinces"), () => `
       ${h2("terrain", "🗺️", tx("Provincias", "Provinces"))}
-      <p>${tx(`Haz clic en un hexágono de tierra para abrir su provincia. Las ${n.provinces ?? 32} provincias incluyen el
-        Distrito Nacional. Los números de una provincia son los totales del censo para toda la provincia, campo incluido.`,
-        `Click any land hex to open its province. The ${n.provinces ?? 32} provinces include the Distrito Nacional. A province's
-        numbers are the census totals for all of it, countryside included.`)}</p>
-      <p>${tx(`Los <b>lugares</b> («n.º 3 de 32») comparan las ${n.provinces ?? 32} provincias; 1 es el más alto. La superficie es
-        la de tierra de los límites de la ONE (${num(Math.round(n.area_km2 ?? 0))} km² en total).`,
-        `<b>Ranks</b> ("#3 of 32") compare the ${n.provinces ?? 32} provinces; 1 is the highest. Area is the land inside ONE's
-        boundaries (${num(Math.round(n.area_km2 ?? 0))} km² in all).`)}</p>
+      <p>${tx(`Las ${n.provinces ?? 32} provincias incluyen el Distrito Nacional. Las cifras de una provincia son los totales
+        del censo para toda ella, zona rural incluida. Para abrir una, haz clic en cualquiera de sus hexágonos de tierra.`,
+        `The ${n.provinces ?? 32} provinces include the Distrito Nacional. A province's figures are the census totals for all
+        of it, rural areas included. Click any of its land hexes to open it.`)}</p>
+      <p>${tx(`Los <b>puestos</b> («n.º 3 de 32») comparan las ${n.provinces ?? 32} provincias; el n.º 1 tiene el valor más
+        alto. La superficie es la tierra dentro de los límites de la ONE (${num(Math.round(n.area_km2 ?? 0))} km² en total).`,
+        `<b>Ranks</b> ("#3 of 32") compare the ${n.provinces ?? 32} provinces; #1 has the highest value. Area is the land
+        inside ONE's boundaries (${num(Math.round(n.area_km2 ?? 0))} km² in all).`)}</p>
       <p>${tx(`Los códigos de provincia son los números ISO 3166-2:DO; las abreviaturas de los rótulos son de este mapa.`,
         `Province codes are the ISO 3166-2:DO numbers; the abbreviations on the labels are this map's own.`)}</p>`],
 
@@ -93,7 +99,9 @@ export function initPedia(data) {
         COVER_ICON[x.key] ? icon(COVER_ICON[x.key], "", { size: 15 }) + " " : ""}<b>${esc(x.name)}</b></td><td>${esc(x.rule || "")}</td></tr>`;
       return `
       ${h2("terrain", "🗺️", tx("Terreno", "Terrain"))}
-      <p>${tx(`La elevación sale del modelo ETOPO 2022 de la NOAA, muestreado cada 30 segundos de arco (~0.9 km). El relieve
+      <p>${tx(`El mapa usa la proyección Albers de áreas iguales, así que todos los hexágonos cubren la misma superficie.`,
+        `The map uses the Albers equal-area projection, so every hex covers the same ground area.`)}</p>
+      <p>${tx(`La elevación sale del modelo ETOPO 2022 de la NOAA, muestreado cada 30 segundos de arco (~0,9 km). El relieve
         de un hexágono depende de la elevación media y de la rugosidad (desviación estándar) de las muestras en él y en sus
         seis vecinos; el sombreado viene de las diferencias de altura con los hexágonos vecinos, con luz del noroeste.`,
         `Elevation comes from NOAA's ETOPO 2022 model, sampled every 30 arc-seconds (~0.9 km). A hex's relief depends on the
@@ -113,8 +121,8 @@ export function initPedia(data) {
       <table>${tb.water.filter((x) => x.id > 0 && x.rule).map(row).join("")}</table>
       <p>${tx(`Los ríos son los ríos con nombre de OpenStreetMap de 25 km o más.`, `Rivers are OpenStreetMap's named rivers of 25 km or longer.`)}</p>
       <h4>${tx("Más allá de la frontera", "Beyond the border")}</h4>
-      <p class="muted">${tx(`Haití se dibuja bajo una niebla ligera: está ahí para dar contexto, no se mapea en detalle.`,
-        `Haiti is drawn under a light fog: it is shown for context and not mapped in detail.`)}</p>`;
+      <p class="muted">${tx(`Haití aparece bajo una niebla ligera, como contexto. Sus hexágonos no tienen cobertura del suelo
+        ni datos del censo.`, `Haiti is drawn under a light fog for context. Its hexes have no land cover or census data.`)}</p>`;
     }],
 
     lenses: [t("Lenses"), () => `
@@ -126,8 +134,11 @@ export function initPedia(data) {
         `Lenses recolour the map by one measure. The census lenses are built per municipality: each hex takes the value of the
         municipality under its centre. Density spreads each municipality's rural residents by area and its urban residents by
         built-up land, so towns stand out. The land lenses measure the cover inside each hex.`)}</p>
-      <p>${tx(`La leyenda muestra cuántos hexágonos caen en cada valor. Pasa el cursor o arrastra sobre ella para ver solo ese
-        rango en el mapa.`, `The legend shows how many hexes fall at each value. Hover or drag on it to show only that range on the map.`)}</p>
+      <p>${tx(`Los colores de cada lente van del percentil 2 al 98 de los hexágonos; los valores fuera de ese rango toman el
+        color del extremo. La leyenda muestra cuántos hexágonos caen en cada valor: pasa el cursor o arrastra sobre ella para
+        ver solo ese rango en el mapa.`,
+        `Each lens's colours span the 2nd to 98th percentile of hexes; values beyond take the end colour. The legend shows how
+        many hexes fall at each value: hover or drag on it to show only that range on the map.`)}</p>
       ${(data.lenses.groups || [{ id: null, name: "" }]).map((gr) => {
         const ls = data.lenses.lenses.filter((l) => !gr.id || l.group === gr.id);
         if (!ls.length) return "";
@@ -143,7 +154,6 @@ export function initPedia(data) {
 
     sources: [tx("Fuentes", "Sources"), () => `
       ${h2("pedia", "📖", tx("Fuentes", "Sources"))}
-      ${es ? `<p class="muted">Las descripciones de las fuentes están en inglés, como las publica el proceso de datos.</p>` : ""}
       ${data.sources.map((s) => `
         <h4>${esc(s.title)}</h4>
         <p>${esc(s.description)}<br>

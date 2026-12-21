@@ -16,6 +16,8 @@ class NaturalEarth(Source):
         license="Public domain",
         description="Haiti (shown fogged beyond the border), lakes such as Enriquillo, and the main rivers. "
         f"Files are pinned to the natural-earth-vector release {TAG}.",
+        description_es="Haití (con niebla al otro lado de la frontera), lagos como el Enriquillo y los ríos principales. "
+        f"Los archivos son los de la versión {TAG} de natural-earth-vector.",
         used_for=["Foreign land (Haiti)", "Lakes", "Rivers"],
     )
 

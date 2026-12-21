@@ -27,6 +27,8 @@ class OsmRivers(Source):
         license="ODbL 1.0 (© OpenStreetMap contributors)",
         description=f"Every way tagged waterway=river with a name in the map's window. Rivers whose named ways add "
         f"up to less than {MIN_KM} km are left out; the longer a river, the wider it is drawn.",
+        description_es=f"Todas las vías con waterway=river y nombre dentro de la ventana del mapa. Se omiten los ríos "
+        f"cuyas vías con nombre suman menos de {MIN_KM} km; cuanto más largo el río, más ancho se dibuja.",
         used_for=["Rivers"],
     )
 

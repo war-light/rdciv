@@ -70,10 +70,10 @@ RELIEF_TABLE = [
      "rule": f"Elevation standard deviation ≥ {HILLS_SD} m.", "rule_es": f"Desviación estándar ≥ {HILLS_SD} m."},
     {"id": MOUNTAINS, "name": "Mountains", "name_es": "Montañas",
      "rule": f"Elevation standard deviation ≥ {MOUNTAINS_SD} m, or mean elevation ≥ {MOUNTAINS_MEAN:,} m.",
-     "rule_es": f"Desviación estándar ≥ {MOUNTAINS_SD} m, o elevación media ≥ {MOUNTAINS_MEAN:,} m."},
+     "rule_es": f"Desviación estándar ≥ {MOUNTAINS_SD} m, o elevación media ≥ {MOUNTAINS_MEAN} m."},
     {"id": PEAKS, "name": "Peaks", "name_es": "Cumbres",
      "rule": f"Mean elevation ≥ {PEAKS_MEAN:,} m (the high Cordillera Central around Pico Duarte).",
-     "rule_es": f"Elevación media ≥ {PEAKS_MEAN:,} m (la Cordillera Central alta, alrededor del Pico Duarte)."},
+     "rule_es": f"Elevación media ≥ {PEAKS_MEAN} m (la Cordillera Central alta, alrededor del Pico Duarte)."},
 ]
 RELIEF_NOTE = (
     "From ETOPO 2022 samples about 0.9 km apart with altitude ≥ -60 m. The mean is the hex's own (about 28 samples); "
@@ -92,26 +92,26 @@ URBAN_MIN_PCT = 30
 # id, key, name, name_es, colour, WorldCover codes, rule, rule_es. Ids are fixed by docs/DATA_CONTRACTS.md.
 COVER = [
     (2, "forest_evergreen", "Forest", "Bosque", "#2f5a3a", [10],
-     "Tree cover (10) is the largest group: broadleaf rainforest, pine in the Cordillera Central, dry forest.",
-     "La cobertura arbórea (10) es el grupo mayor: bosque latifoliado, pinares de la Cordillera Central, bosque seco."),
+     "Tree cover (10): broadleaf rainforest, pine in the Cordillera Central, dry forest.",
+     "Cobertura arbórea (10): bosque latifoliado, pinares de la Cordillera Central, bosque seco."),
     (4, "scrub", "Scrub", "Matorral", "#c9b07a", [20],
-     "Shrubland (20) is the largest group: the dry southwest and the northwest line.",
-     "El matorral (20) es el grupo mayor: el suroeste seco y la Línea Noroeste."),
+     "Shrubland (20): the dry southwest and the Línea Noroeste.",
+     "Matorral (20): el suroeste seco y la Línea Noroeste."),
     (5, "grassland", "Grassland & pasture", "Pastos y sabanas", "#a9b35a", [30],
-     "Grassland (30) is the largest group. In the Dominican Republic most of it is cattle pasture.",
-     "Los pastizales (30) son el grupo mayor. En la República Dominicana son sobre todo pastos para ganado."),
+     "Grassland (30). In the Dominican Republic most of it is cattle pasture.",
+     "Pastizales (30). En la República Dominicana son sobre todo pastos para ganado."),
     (7, "cropland", "Cropland", "Cultivos", "#c2b84e", [40],
-     "Cropland (40) is the largest group: rice in the Cibao, cane in the east, vegetables and plantains.",
-     "Los cultivos (40) son el grupo mayor: arroz en el Cibao, caña en el este, víveres y hortalizas."),
+     "Cropland (40): rice in the Cibao, cane in the east, vegetables and plantains.",
+     "Cultivos (40): arroz en el Cibao, caña en el este, víveres y hortalizas."),
     (8, "wetland", "Wetland & mangrove", "Humedales y manglares", "#4f8a6e", [90, 95],
-     "Herbaceous wetland (90) plus mangroves (95) is the largest group.",
-     "Los humedales herbáceos (90) y los manglares (95) son el grupo mayor."),
+     "Herbaceous wetland (90) and mangroves (95).",
+     "Humedales herbáceos (90) y manglares (95)."),
     (9, "urban", "Urban", "Urbano", "#8a8378", [50],
      f"Built-up land (50) is ≥ {URBAN_MIN_PCT}% of the hex's land, whatever else is there.",
      f"Lo construido (50) es ≥ {URBAN_MIN_PCT}% de la tierra del hexágono, haya lo que haya además."),
     (10, "barren", "Barren", "Árido", "#bfae95", [60],
-     "Bare or sparsely vegetated land (60: rock, sand, salt flats) is the largest group.",
-     "El suelo desnudo o con poca vegetación (60: roca, arena, salinas) es el grupo mayor."),
+     "Bare or sparsely vegetated land (60): rock, sand, salt flats.",
+     "Suelo desnudo o con poca vegetación (60): roca, arena, salinas."),
 ]
 COVER_NOTE = (
     "From ESA WorldCover 2021, read at about 150 m and sampled on a 0.5 km lattice inside each hex (about 90 points). "
