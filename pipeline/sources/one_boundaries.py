@@ -22,7 +22,7 @@ PROVINCES = {
     "la romana": ("12", "RO"), "la vega": ("13", "VE"), "maria trinidad sanchez": ("14", "MT"),
     "monte cristi": ("15", "MC"), "montecristi": ("15", "MC"), "pedernales": ("16", "PN"), "peravia": ("17", "PV"),
     "puerto plata": ("18", "PP"), "hermanas mirabal": ("19", "HM"), "samana": ("20", "SM"),
-    "san cristobal": ("21", "SC"), "san juan": ("22", "SJ"), "san pedro de macoris": ("23", "PM"),
+    "san cristobal": ("21", "SC"), "san juan": ("22", "SJ"), "san pedro de macoris": ("23", "SPM"),
     "sanchez ramirez": ("24", "SR"), "santiago": ("25", "ST"), "santiago rodriguez": ("26", "SRO"),
     "valverde": ("27", "VA"), "monsenor nouel": ("28", "MN"), "monte plata": ("29", "MP"),
     "hato mayor": ("30", "HMY"), "san jose de ocoa": ("31", "OC"), "santo domingo": ("32", "SD"),

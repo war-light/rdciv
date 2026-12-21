@@ -249,7 +249,7 @@ async function main() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Plates of cities beside an open dock stay clear of it (desktop docks only; phones use a bottom sheet).
     const d = isMobile() ? null : dockState();
-    state.bannerBounds = d && d.open ? { x0: d.l, x1: cam.w - d.r } : null;
+    state.bannerBounds = d && d.open ? { x0: d.l, x1: cam.w - d.r, y0: topbarH } : { y0: topbarH };
     hits = drawBanners(ctx, cam, w, state, nation.yields, nation);
     if (overlays.length) drawOverlays(ctx, cam, overlays, app, { dpr, zMin: 100 });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -353,12 +353,14 @@ async function main() {
     return true;
   }
 
+  let topbarH = 0; // css px of map under the top bar: lifted banner plates stay below it
   function resize() {
     dpr = window.devicePixelRatio || 1;
     const cw = Math.max(1, innerWidth), ch = Math.max(1, innerHeight);
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     cam.resize(cw, ch);
+    topbarH = document.getElementById("topbar")?.offsetHeight || 0;
     // Keep refitting until the user has moved the map (the first layout may be tiny or hidden).
     if (!userMoved || !(cam.scale > 0)) home();
     else updateMinScale();
@@ -735,7 +737,7 @@ async function main() {
     };
     snap.x = inside(cx, fw, world.width);
     snap.y = inside(cy - 14 / snap.scale, fh, world.height); // nudged up: banners stand above their cities
-    const shot = { ...state, hoverCell: -1 };
+    const shot = { ...state, hoverCell: -1, bannerBounds: state.bannerBounds?.x1 != null ? { ...state.bannerBounds, y0: 0 } : null };
     const c = target.getContext("2d");
     c.fillStyle = OCEAN_BG;
     c.fillRect(0, 0, W, H);

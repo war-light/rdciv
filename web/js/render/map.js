@@ -207,7 +207,7 @@ export function drawStatic(ctx, vp, w, opts) {
 
   // 7. Sea mist around the edges of the known world.
   upTo(Z.FOG);
-  if (opts.edgeFog !== false) drawEdgeFog(ctx, vp, W, H);
+  if (opts.edgeFog !== false) drawEdgeFog(ctx, vp, W, H, w.raw.margin ?? 30);
   lap("fog");
 
   // 8. Screen-space bits: resources, then the big state names.
@@ -218,7 +218,7 @@ export function drawStatic(ctx, vp, w, opts) {
   lap("resources");
   upTo(Z.LABELS);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (opts.labels !== false) drawStateLabels(ctx, vp, w, Rpx);
+  if (opts.labels !== false) drawStateLabels(ctx, vp, w);
   lap("labels");
   upTo(Infinity);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -293,21 +293,28 @@ export function warmSprites(ctx, vp, w, opts = {}) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-function drawEdgeFog(ctx, vp, W, H) {
-  const band = 260;
+// The mist band: as deep as the map's margin allows (the land comes within `margin` km of the edges), so it clears
+// before the first coast. usaciv's 260 km band dimmed a third of this 450 km map.
+export const fogBand = (margin) => 0.8 * margin;
+
+function drawEdgeFog(ctx, vp, W, H, margin) {
+  const band = fogBand(margin);
   const v = vp;
   if (v.x0 > band && v.y0 > band && v.x1 < W - band && v.y1 < H - band) return;
   // Beyond the map: misty deep ocean (not grey), so tall/portrait screens read as open sea.
   const fog = (a) => `rgba(24,48,74,${a})`;
-  // Outside the rectangle: solid sea mist.
-  ctx.fillStyle = fog(0.92);
-  const big = 1e5;
-  ctx.fillRect(-big, -big, 2 * big + W, big); ctx.fillRect(-big, H, 2 * big + W, big);
-  ctx.fillRect(-big, 0, big, H); ctx.fillRect(W, 0, big, H);
+  // Outside the rectangle: solid sea mist. Opaque, like the bands at the edge itself, so nothing drawn past the
+  // edge (hexes, shallows) shows through as a seam.
+  // The solid fill reaches a css px into the rectangle: two anti-aliased fills meeting on the edge would each half
+  // cover the pixel column there and let a 1 px line of hexes show through.
+  ctx.fillStyle = fog(1);
+  const big = 1e5, e = 1 / vp.s;
+  ctx.fillRect(-big, -big, 2 * big + W, big + e); ctx.fillRect(-big, H - e, 2 * big + W, big + e);
+  ctx.fillRect(-big, 0, big + e, H); ctx.fillRect(W - e, 0, big + e, H);
   // Soft gradient bands along each edge.
   const edge = (x0, y0, x1, y1, rx, ry, rw, rh) => {
     const g = ctx.createLinearGradient(x0, y0, x1, y1);
-    g.addColorStop(0, fog(0.92)); g.addColorStop(0.3, fog(0.3)); g.addColorStop(1, fog(0));
+    g.addColorStop(0, fog(1)); g.addColorStop(0.4, fog(0.45)); g.addColorStop(1, fog(0));
     ctx.fillStyle = g;
     ctx.fillRect(rx, ry, rw, rh);
   };
@@ -572,16 +579,19 @@ function stateCells(w) {
   return w._stateCells;
 }
 
-function drawStateLabels(ctx, vp, w, Rpx) {
-  const { s } = vp;
-  const spaced = "letterSpacing" in ctx;
+/**
+ * The state names drawn at scale s (css px per km): [{lbl, a, px, abbr, hw, hh}], hw / hh = half the text's length
+ * and thickness in css px (along and across lbl.angle, centred on lbl.x, lbl.y km). Biggest labels first; one
+ * that would collide with a label already placed is dropped. It doesn't depend on the view, so the names don't
+ * come and go while panning, and the banners (render/banners.js) can keep clear of exactly these. Cached on w.
+ */
+export function stateLabelLayout(w, s) {
+  if (w._labelLayout && w._labelLayout.s === s && w._labelLayout.src === w.stateLabels) return w._labelLayout.items;
+  const Rpx = w.grid.R * s;
   const cells = stateCells(w);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.lineJoin = "round";
-  // Biggest labels first; a label that would collide with one already placed is dropped.
   const order = [...w.stateLabels].sort((a, b) => b.size - a.size);
   const placed = [];
+  const items = [];
   for (const lbl of order) {
     let a = stateLabelAlpha(lbl, Rpx, s);
     if (a < 0.02) continue;
@@ -594,8 +604,7 @@ function drawStateLabels(ctx, vp, w, Rpx) {
       if (px < 9) continue;
       a = Math.min(a, smoothstep(9, 11, px));
     }
-    const sx = (lbl.x - vp.x0) * s, sy = (lbl.y - vp.y0) * s;
-    if (sx < -600 || sy < -200 || sx > vp.cssW + 600 || sy > vp.cssH + 200) continue;
+    const sx = lbl.x * s, sy = lbl.y * s;
     // Axis-aligned box of the rotated text (approximate width from the em estimate).
     const tw = px * (lbl.text.length * 0.78 + LABEL_SPACING * (lbl.text.length - 1)), th = px * 0.8;
     const c = Math.abs(Math.cos(lbl.angle)), sn = Math.abs(Math.sin(lbl.angle));
@@ -603,6 +612,21 @@ function drawStateLabels(ctx, vp, w, Rpx) {
     const box = [sx - bw, sy - bh, sx + bw, sy + bh];
     if (placed.some((p) => box[0] < p[2] && p[0] < box[2] && box[1] < p[3] && p[1] < box[3])) continue;
     placed.push(box);
+    items.push({ lbl, a, px, abbr, hw: tw / 2, hh: th / 2 });
+  }
+  w._labelLayout = { s, src: w.stateLabels, items };
+  return items;
+}
+
+function drawStateLabels(ctx, vp, w) {
+  const { s } = vp;
+  const spaced = "letterSpacing" in ctx;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  for (const { lbl, a, px, abbr } of stateLabelLayout(w, s)) {
+    const sx = (lbl.x - vp.x0) * s, sy = (lbl.y - vp.y0) * s;
+    if (sx < -600 || sy < -200 || sx > vp.cssW + 600 || sy > vp.cssH + 200) continue;
     ctx.save();
     ctx.translate(sx, sy);
     ctx.rotate(lbl.angle);

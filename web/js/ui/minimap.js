@@ -1,4 +1,6 @@
 // Minimap: a pre-rendered thumbnail of the current colours + the camera's view box.
+import { fogBand } from "../render/map.js";
+
 export class Minimap {
   constructor(canvas, world, camera, onJump) {
     this.canvas = canvas;
@@ -39,6 +41,20 @@ export class Minimap {
       ctx.fillStyle = this.w.colors[i];
       ctx.fillRect((g.cx(i) - g.W / 2) * k, (g.cy(i) - g.H / 2) * k, cw, ch);
     }
+    // The map's mist band (render/map.js), so shallows cut by the edge (the Silver Bank) fade out, not stop.
+    const band = fogBand(this.w.raw.margin ?? 30) * k, BW = this.base.width, BH = this.base.height;
+    const edge = (x0, y0, x1, y1, rx, ry, rw, rh) => {
+      const gr = ctx.createLinearGradient(x0, y0, x1, y1);
+      gr.addColorStop(0, "rgba(13,42,71,1)");
+      gr.addColorStop(0.4, "rgba(13,42,71,0.45)");
+      gr.addColorStop(1, "rgba(13,42,71,0)");
+      ctx.fillStyle = gr;
+      ctx.fillRect(rx, ry, rw, rh);
+    };
+    edge(0, 0, 0, band, 0, 0, BW, band);
+    edge(0, BH, 0, BH - band, 0, BH - band, BW, band);
+    edge(0, 0, band, 0, 0, 0, band, BH);
+    edge(BW, 0, BW - band, 0, BW - band, 0, band, BH);
     this.sig = "";
     this.draw();
   }

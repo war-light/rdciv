@@ -25,12 +25,17 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from .core.geo import MapProjection
+from .core.hexgrid import HexGrid
 from .core.paths import INTERIM, WEB_DATA
 
 # Density lens × hex land area vs the census total. lenses.py places every resident, so this mainly catches
 # dropped or double-counted people.
 CONSERVATION_TOLERANCE = 0.005
 LENS_NULL_WARN = 0.02  # share of Dominican land cells with a null lens value
+# Islands big enough for hexes of their own: a point on each (lon, lat) and its province. On a 6 km grid a narrow
+# channel can vanish and join the island to the mainland (Saona once was, through the Canal de Catuano).
+ISLANDS = {"Isla Saona": (-68.72, 18.135, "La Romana"), "Isla Beata": (-71.52, 17.57, "Pedernales")}
 PROVINCES = 32  # 31 provinces and the Distrito Nacional
 MUNICIPALITIES = 158  # municipalities in the 2022 census
 
@@ -230,6 +235,7 @@ def check_world(r: Report, w) -> dict | None:
     return {
         "n": n, "grid": g, "owner": owner if owner_ok else None, "states": states, "counties": counties,
         "water": water, "county": w.get("county"), "width": w.get("width"), "height": w.get("height"), "rivers": rivers,
+        "projection": w.get("projection"),
     }
 
 
@@ -519,6 +525,41 @@ def quality_rivers(r: Report, ctx: dict) -> None:
         r.ok(f"rivers: all {len(ctx['rivers'])} inside the map")
 
 
+def quality_islands(r: Report, ctx: dict) -> None:
+    """Each island in ISLANDS is a land mass of its own on the hex map, all of it in its province."""
+    owner, proj_d, states = ctx["owner"], ctx.get("projection"), ctx["states"]
+    if not owner or not isinstance(proj_d, dict):
+        return
+    try:
+        proj = MapProjection(**proj_d)
+    except TypeError:
+        return
+    g = ctx["grid"]
+    grid = HexGrid(g["radius"], g["cols"], g["rows"])
+    names = [s.get("name") for s in states]
+    good, bad = [], []
+    for island, (lon, lat, province) in ISLANDS.items():
+        start = grid.cell_at(*proj(lon, lat))
+        if start < 0 or owner[start] < 0:
+            bad.append(f"{island} has no land hex at {lon}, {lat}")
+            continue
+        seen, todo = {start}, [start]
+        while todo:
+            for j in grid.neighbours(todo.pop()):
+                if j not in seen and owner[j] >= 0:
+                    seen.add(j)
+                    todo.append(j)
+        others = sorted({names[owner[i]] for i in seen} - {province})
+        if others:
+            bad.append(f"{island} is joined to {_sample(others, 3)}" + (" (the mainland)" if len(others) > 3 else ""))
+        else:
+            good.append(f"{island} ({len(seen)} hexes)")
+    if bad:
+        r.fail(f"islands: {'; '.join(bad)}")
+    else:
+        r.ok(f"islands: {', '.join(good)} on their own")
+
+
 def quality_lens_nulls(r: Report, ctx: dict, lenses: dict) -> None:
     if not ctx["owner"]:
         return
@@ -628,6 +669,7 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
     if isinstance(docs["cities.json"], list):
         quality_cities(r, ctx, [c for c in docs["cities.json"] if isinstance(c, dict)])
     quality_rivers(r, ctx)
+    quality_islands(r, ctx)
     run_builder_checks(r, web_dir, builder_checks_)
     return r
 

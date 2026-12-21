@@ -46,17 +46,23 @@ WATER_TABLE = [
      "rule_es": "Hexágono de agua con puntos de lago de Natural Earth (lago Enriquillo, Étang Saumâtre)."},
 ]
 
+# Sea channels narrower than a hex, as a point in the channel (lon, lat). The hex over each is made sea, or the
+# island beyond would read as part of the mainland. The Canal de Catuano (1-2 km of mangrove and shallows) parts
+# Isla Saona, which ONE counts in La Romana, from Punta Catuano in La Altagracia.
+CHANNELS = {"Canal de Catuano": (-68.72, 18.215)}
+
 WATER_NOTE = (
     "ONE's province outlines and Natural Earth's Haiti don't meet exactly along the border. A sea hex whose ETOPO mean "
     "is above sea level becomes land when at least 4 of its 6 neighbours are land, or when it touches both Dominican "
-    "and Haitian land; it takes the neighbours' majority owner. A sea hex's elevation is the mean of its ETOPO "
-    "samples below sea level (its depth)."
+    "and Haitian land; it takes the neighbours' majority owner. The hex over the Canal de Catuano is made sea, so "
+    "Isla Saona stays an island. A sea hex's elevation is the mean of its ETOPO samples below sea level (its depth)."
 )
 WATER_NOTE_ES = (
     "Los límites provinciales de la ONE y el Haití de Natural Earth no coinciden exactamente en la frontera. Un "
     "hexágono de mar cuya media de ETOPO está sobre el nivel del mar pasa a ser tierra si al menos 4 de sus 6 vecinos "
-    "son tierra, o si toca tierra dominicana y haitiana a la vez; toma el dueño mayoritario de sus vecinos. La "
-    "elevación de un hexágono de mar es la media de sus muestras de ETOPO bajo el nivel del mar (su profundidad)."
+    "son tierra, o si toca tierra dominicana y haitiana a la vez; toma el dueño mayoritario de sus vecinos. El "
+    "hexágono sobre el canal de Catuano pasa a ser mar, para que la isla Saona siga siendo una isla. La elevación de "
+    "un hexágono de mar es la media de sus muestras de ETOPO bajo el nivel del mar (su profundidad)."
 )
 
 FLAT, HILLS, MOUNTAINS, PEAKS = range(4)
@@ -404,6 +410,13 @@ def build() -> None:
     for i, o in slivers:
         owner[i], water[i] = o, LAND
     print(f"    {len(slivers)} sliver water hexes turned into land")
+
+    # Channels narrower than a hex: the hex over them is opened to the sea, so an island isn't joined on.
+    for name, (lon, lat) in CHANNELS.items():
+        i = grid.cell_at(*proj(lon, lat))
+        assert i >= 0 and water[i] == LAND, f"channel {name}: no land hex at {lon}, {lat} (the grid changed?)"
+        owner[i], water[i] = WATER, OCEAN  # OCEAN becomes COAST below: it is next to land
+        print(f"    {name}: hex {i} opened to the sea")
 
     # --- municipalities ----------------------------------------------------------------------------
     county = [-1] * grid.size
