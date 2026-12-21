@@ -316,7 +316,7 @@ async function main() {
   })();
   // Portrait phones: the whole country would be a thin strip between big bands of fog, so start closer in.
   const isPortraitPhone = () => cam.w <= 700 && cam.h > cam.w * 1.15;
-  const PORTRAIT_ZOOM = 1.3; // the country fills the width (the far ends crop a little; banners stay on screen)
+  const PORTRAIT_ZOOM = 1.1; // the country fills the width (usaciv used 1.3; that cut off Pedernales and Punta Cana)
   // The scale that frames the whole land in the visible area (URL zoom levels are relative to it).
   const fitIn = (a, padFrac = 0.1) => {
     const padX = Math.min(HOME_PAD_X, (a.x1 - a.x0) * padFrac);
@@ -561,7 +561,7 @@ async function main() {
     state.selectedState = null;
     app.panels.city(city, panelCtx());
     if (fly && city.cell != null) focusCity(city);
-    announce(`${city.name} selected. ${city.full || ""}`);
+    announce(t("{name} selected.", { name: city.full || city.name }));
     afterSelect();
   }
 
@@ -571,7 +571,7 @@ async function main() {
     state.selectedState = idx;
     app.panels.state(idx, panelCtx());
     if (fly) focusState(idx);
-    announce(`${stateName(idx)} selected.`);
+    announce(t("{name} selected.", { name: stateName(idx) }));
     afterSelect();
   }
 
@@ -580,7 +580,7 @@ async function main() {
     state.selectedCity = null;
     state.selectedState = null;
     app.panels.close();
-    if (had) announce("✕");
+    if (had) announce(t("Selection closed."));
     afterSelect();
   }
 
@@ -834,7 +834,7 @@ async function main() {
   const resBtn = document.getElementById("btn-res");
   if (resBtn) {
     resBtn.hidden = !w.resources;
-    resBtn.innerHTML = `${icon("resources", "⛏️", { size: 15 })}<span>Resources</span>`;
+    resBtn.innerHTML = `${icon("resources", "⛏️", { size: 15 })}<span>${t("Resources")}</span>`;
     const sync = () => {
       resBtn.classList.toggle("active", state.showResources);
       resBtn.setAttribute("aria-pressed", String(state.showResources));

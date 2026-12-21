@@ -1,8 +1,8 @@
 """Build the deploy package: one file, rdciv.zip in the project root. It unzips to a rdciv/ folder holding the static
 site, ready to upload as /rdciv/. (dist/rdciv/ is the same folder unzipped, kept for local testing.)
 
-The site gets a copy of the source code as rdciv-source.zip, linked from the in-app help, so anyone can download,
-run and remix it. Both zips are deterministic (sorted entries, fixed timestamps), so rebuilding from unchanged files
+The site gets a copy of the source code as rdciv-source.zip, so anyone can download, run and remix it (the in-app
+help links to the GitHub repository). Both zips are deterministic (sorted entries, fixed timestamps), so rebuilding from unchanged files
 gives byte-identical archives.
 """
 

@@ -299,7 +299,7 @@ export function initLensDock(opts) {
         <button class="icon-btn lg-close" aria-label="${tr("Turn the lens off (back to terrain)")}" title="${tr("Back to terrain")}">${icon("close", "✕", { size: 11 })}</button></div>
       <div class="desc">${esc(l.description || l.unit || "")}</div>
       ${noteHtml(l)}
-      <div class="lg-scale" role="slider" tabindex="0" aria-label="Highlight a range of ${esc(l.name)} values. Hover or drag; arrow keys move the highlight, Escape clears it."
+      <div class="lg-scale" role="slider" tabindex="0" aria-label="${esc(tr("Highlight a range of {x} values. Hover or drag; arrow keys move the highlight, Escape clears it.", { x: l.name }))}"
         aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
         <canvas class="lg-hist" aria-hidden="true"></canvas>
         <div class="ramp" style="background:linear-gradient(90deg, ${l.ramp.map(esc).join(",")})"><div class="band-mark" hidden></div></div>
@@ -364,7 +364,7 @@ export function initLensDock(opts) {
       mark.style.width = Math.max(0.5, (b - a) * 100) + "%";
       const lo = band[0] <= 0 ? "≤ " + formatLensValue(active, lensValueAt(active, b)) : null;
       const hi = band[1] >= 1 ? "≥ " + formatLensValue(active, lensValueAt(active, a)) : null;
-      const txt = band[0] <= 0 && band[1] >= 1 ? "all values"
+      const txt = band[0] <= 0 && band[1] >= 1 ? tr("all values")
         : lo || hi || `${formatLensValue(active, lensValueAt(active, a))} – ${formatLensValue(active, lensValueAt(active, b))}`;
       hint.textContent = tr("Showing only {x}", { x: txt });
       hint.classList.add("on");

@@ -229,7 +229,7 @@ def check_world(r: Report, w) -> dict | None:
              f"{len(counties)} municipality polygons, {len(rivers)} rivers")
     return {
         "n": n, "grid": g, "owner": owner if owner_ok else None, "states": states, "counties": counties,
-        "water": water, "width": w.get("width"), "height": w.get("height"), "rivers": rivers,
+        "water": water, "county": w.get("county"), "width": w.get("width"), "height": w.get("height"), "rivers": rivers,
     }
 
 
@@ -316,6 +316,17 @@ def check_cities(r: Report, cities, ctx: dict | None, state_abbrs: set) -> None:
             problems.append(f"states={c['states']!r}")
         if ctx and not (is_int(c["cell"]) and 0 <= c["cell"] < ctx["n"] and ctx["owner"] and ctx["owner"][c["cell"]] >= 0):
             problems.append(f"cell {c['cell']!r} is not a Dominican land hex")
+        elif ctx and ctx["owner"]:
+            prov = ctx["states"][ctx["owner"][c["cell"]]].get("abbr")
+            if c["states"] != [prov]:
+                problems.append(f"cell {c['cell']} is in province {prov}, not {c['states']}")
+            for f in c.get("footprint") or []:
+                if not (is_int(f) and 0 <= f < ctx["n"] and ctx["owner"][f] >= 0 and ctx["states"][ctx["owner"][f]].get("abbr") == prov):
+                    problems.append(f"footprint cell {f!r} is outside the city's province")
+                    break
+        unknown_peers = [x for x in c.get("peers") or [] if x not in ids]
+        if unknown_peers:
+            problems.append(f"unknown peers {unknown_peers}")
         if problems:
             r.fail(f"{what}: {_sample(problems)}")
     capitals = [c.get("name") for c in cities if isinstance(c, dict) and c.get("capital")]
@@ -463,6 +474,19 @@ def quality_density(r: Report, ctx: dict, lenses: dict, samples, total: int) -> 
 
 
 def quality_cities(r: Report, ctx: dict, cities: list) -> None:
+    county = ctx.get("county")
+    if isinstance(county, list) and len(county) == ctx["n"]:
+        geoids = [c.get("geoid") for c in ctx["counties"]]
+        with_hex = {geoids[k] for k in county if is_int(k) and k >= 0}
+        off = [c["name"] for c in cities if is_int(c.get("cell")) and 0 <= c["cell"] < ctx["n"] and county[c["cell"]] >= 0
+               and geoids[county[c["cell"]]] != c.get("municipality")]
+        excused = [n for n in off if next(c for c in cities if c["name"] == n).get("municipality") not in with_hex]
+        wrong = [n for n in off if n not in excused]
+        if wrong:
+            r.warn(f"cities on another municipality's hex: {_sample(wrong)}")
+        else:
+            r.ok("cities: each on a hex of its own municipality"
+                 + (f" (except {_sample(excused)}, whose polygon has no hex of its own)" if excused else ""))
     water = ctx["water"]
     wet = [c["name"] for c in cities if is_int(c.get("cell")) and isinstance(water, list) and water[c["cell"]] != 0]
     shared = [cell for cell, k in Counter(c.get("cell") for c in cities).items() if k > 1]

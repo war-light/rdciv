@@ -26,7 +26,7 @@ export const IMG_H = 900;
 export const CAPTION_H = 118;
 const SERIF = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
 const SANS = '-apple-system, "Segoe UI", system-ui, sans-serif';
-const CREDIT = "ONE Censo 2022 · ESA WorldCover · NOAA ETOPO · © OpenStreetMap · GeoNames";
+const CREDIT = "ONE · ESA WorldCover · NOAA · © OpenStreetMap · GeoNames";
 
 async function copyText(text) {
   try {
@@ -118,9 +118,12 @@ export function composeImage(info, { height = IMG_H } = {}) {
 
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#ecd08e";
-  ctx.font = `bold 36px ${SERIF}`;
+  // "REPÚBLICA DOMINICANA" is wider than usaciv's "UNITED STATES": shrink it to end before the lens column.
+  const title = t("Dominican Republic").toUpperCase();
+  let titlePx = 36;
   spaced(ctx, 5);
-  ctx.fillText(t("Dominican Republic").toUpperCase(), 112, cy + 2);
+  do ctx.font = `bold ${titlePx}px ${SERIF}`; while (ctx.measureText(title).width > 640 - 112 - 24 && --titlePx > 20);
+  ctx.fillText(title, 112, cy + 2);
   spaced(ctx, 0);
   ctx.fillStyle = "#b9ab88";
   ctx.font = `italic 17px ${SERIF}`;
@@ -138,7 +141,7 @@ export function composeImage(info, { height = IMG_H } = {}) {
   ctx.fillText((lens ? lens.name : t("Terrain")).toUpperCase(), mx + 50, cy - 8);
   spaced(ctx, 0);
   if (lens?.ramp?.length) {
-    const rx = mx + 50, ry = cy + 4, rw = 330, rh = 12;
+    const rx = mx + 50, ry = cy + 4, rw = 280, rh = 12;
     const rg = ctx.createLinearGradient(rx, 0, rx + rw, 0);
     lens.ramp.forEach((c, i) => rg.addColorStop(i / (lens.ramp.length - 1), c));
     ctx.fillStyle = "rgba(0,0,0,.6)";
@@ -271,7 +274,7 @@ export function initShare(opts) {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        status.textContent = `Saved ${a.download}`;
+        status.textContent = t("Saved {f}", { f: a.download });
       } catch (err) {
         console.warn(err);
         status.textContent = t("Could not create the image in this browser.");

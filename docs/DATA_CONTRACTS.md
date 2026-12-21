@@ -250,8 +250,8 @@ added after load are set from it, and ids whose extension has not loaded yet sta
 `[{id, label, on}]`. `app.ui.setMapToggle(id, on) → bool` switches one from code exactly as the menu would (redraw,
 hash), e.g. an advisor's "show roads, rail and forts" button; false if no toggle has that id (yet).
 
-**URL.** Core keys: `lens`, `city` (CBSA id), `state`, `at`, plus extension keys (`advisor`, `layers`, ...).
-* `#state=` accepts a FIPS code (`48`, `6`), a postal code (`TX`, `tx`) or a state name; a link keeps the form it
+**URL.** Core keys: `lens`, `city` (a cities.json id such as `25-santiago`), `state`, `at`, plus extension keys (`advisor`, `layers`, ...).
+* `#state=` accepts a province code (`25`), this map's abbreviation (`ST`, `st`) or a province name (`Santiago`); a link keeps the form it
   was opened with.
 * `at=x,y,z`: `x`, `y` = the map-km point at the centre of the screen (rounded), and `z` = **log2(camera scale ÷
   home-fit scale)**, the zoom relative to the "whole country fits" view: `0` = home framing, `1` = twice as close,

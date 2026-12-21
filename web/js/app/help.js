@@ -40,7 +40,8 @@ export function initHelp() {
       </section>`).join("")}</div>
     <p class="help-foot">${t("Every number traces back to public data: open the <b>Almanac</b> for sources.")}
       ${t("The link in the address bar always reopens this exact view.")}
-      ${t("Built on <a href=\"https://karpathy.ai/usaciv\" target=\"_blank\" rel=\"noopener\">usaciv</a> by Andrej Karpathy (MIT).")}</p>`;
+      ${t("Built on <a href=\"https://karpathy.ai/usaciv\" target=\"_blank\" rel=\"noopener\">usaciv</a> by Andrej Karpathy (MIT).")}
+      ${t("Source code: <a href=\"https://github.com/war-light/rdciv\" target=\"_blank\" rel=\"noopener\">github.com/war-light/rdciv</a>.")}</p>`;
 
   const close = () => {
     if (modal.hidden) return;

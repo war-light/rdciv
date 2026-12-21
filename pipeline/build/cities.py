@@ -2,10 +2,10 @@
 
 A city's population is its whole municipality's (urban and rural), as the census counts it; the map has no
 separate figure for the town itself. The head town is found in GeoNames by name (or alternate name) inside the
-municipality's polygon. Each city keeps its true position (x, y) and gets one land cell for its banner: the cell
-under the town, snapped to the nearest Dominican land cell when that is water or Haiti, and nudged up to 2 rings
-away when a bigger city already holds it. Its footprint is that cell plus the built-up hexes of its municipality
-within 2 rings.
+municipality's polygon (or at an OpenStreetMap town node where GeoNames lacks it). Each city keeps its true position
+(x, y) and gets one land cell for its banner (place_cell): the cell under the town when it is free land of the town's
+province and municipality, else the best free cell within one ring, never another province's while one of its own is
+within 8 rings. Its footprint is that cell plus the built-up hexes of its municipality within 2 rings.
 """
 
 from __future__ import annotations
@@ -37,6 +37,12 @@ SEAT = {
     ("18", "villa montellano"): "Monte Llano",
     ("06", "eugenio maria de hostos"): "Hostos",
 }
+# Head towns GeoNames lacks, at their OpenStreetMap town node (ODbL, © OpenStreetMap contributors; looked up with
+# Overpass on 2026-12-21): census municipality → (name, lon, lat). Both points lie inside their ONE polygon.
+SEAT_POINT = {
+    ("23", "consuelo"): ("Consuelo", -69.3003206, 18.5544182),
+    ("12", "villa hermosa"): ("Villa Hermosa", -69.0157575, 18.4482646),
+}
 # The name shown on the map where the census name is long or is the province's.
 DISPLAY = {("01", "santo domingo de guzman"): "Santo Domingo"}
 CODE_RANK = {"PPLC": 0, "PPLA": 1, "PPLA2": 2, "PPLA3": 3, "PPL": 4}
@@ -61,34 +67,25 @@ def ring_search(grid: HexGrid, start: int, max_rings: int):
         frontier = nxt
 
 
-def nearest_land(grid: HexGrid, owner: list[int], cell: int, x: float, y: float, state: int, max_rings=8):
-    """Nearest Dominican land cell to (x, y), preferring province `state`: the first ring with land, plus one more."""
-    found_ring = None
-    best = None
-    for ring, c in ring_search(grid, cell, max_rings):
-        if found_ring is not None and ring > found_ring + 1:
-            break
-        if owner[c] < 0:
-            continue
-        found_ring = ring if found_ring is None else found_ring
+def place_cell(grid: HexGrid, owner, county, taken: set, cell: int, x: float, y: float, state: int, muni: int):
+    """The hex a town is drawn on: its own hex when that is free land of its province and municipality; otherwise the
+    best free land hex within one ring (its province first, then its municipality, then the nearest), and failing a
+    hex of its province there, the nearest free one of its province within 8 rings. None if nothing is free."""
+    def score(c):
         cx, cy = grid.center(*grid.col_row(c))
-        score = (owner[c] != state, math.hypot(cx - x, cy - y))
-        if best is None or score < best[0]:
-            best = (score, c)
-    return best[1] if best else -1
+        return (owner[c] != state, county[c] != muni, math.hypot(cx - x, cy - y))
 
-
-def free_cell(grid: HexGrid, owner, taken: set, cell: int, x: float, y: float, state: int, max_rings=2):
-    """Nearest untaken land cell within `max_rings`, preferring `state`; None if there is none."""
-    best = None
-    for ring, c in ring_search(grid, cell, max_rings):
-        if owner[c] < 0 or c in taken:
-            continue
-        cx, cy = grid.center(*grid.col_row(c))
-        score = (owner[c] != state, math.hypot(cx - x, cy - y))
-        if best is None or score < best[0]:
-            best = (score, c)
-    return best[1] if best else None
+    if cell >= 0 and owner[cell] == state and county[cell] == muni and cell not in taken:
+        return cell
+    start = cell if cell >= 0 else grid.cell_at(x, y)
+    if start < 0:
+        return None
+    near = [c for ring, c in ring_search(grid, start, 1) if owner[c] >= 0 and c not in taken]
+    best = min(near, key=score, default=None)
+    if best is None or owner[best] != state:
+        far = [c for ring, c in ring_search(grid, start, 8) if owner[c] == state and c not in taken]
+        best = min(far, key=score, default=best)
+    return best
 
 
 def name_index(places: list[dict]) -> dict[str, list[dict]]:
@@ -135,11 +132,15 @@ def build() -> None:
         poly = Shape(poly_rec["rings"])
         seat = SEAT.get(key, m["name"])
         place = find_seat(by_name, seat, poly)
+        if place is None and key in SEAT_POINT:
+            name, lon, lat = SEAT_POINT[key]
+            place = {"name": name, "lon": lon, "lat": lat}
         if place is None:
             inside = [p for p in places if poly.contains(p["lon"], p["lat"])]
             inside.sort(key=lambda p: (-p["population"], CODE_RANK.get(p["code"], 9)))
             place = inside[0] if inside else None
             by_largest.append(f"{m['name']} → {place['name'] if place else '?'}")
+            place = place and {**place, "name": None}  # drawn there, but not claimed as the head town
         if place is not None:
             lon, lat = place["lon"], place["lat"]
         else:  # the middle of the polygon's bounding box, snapped to land below
@@ -167,22 +168,20 @@ def build() -> None:
     cities.sort(key=lambda c: (not c.get("capital"), -c["population"]))
 
     taken: set[int] = set()
-    snapped, moved, shared = [], [], []
+    snapped, moved, unplaced = [], [], []
     for c in cities:
         state = state_index[c["province"]]
         cell = c["cell"]
-        if cell < 0 or owner[cell] < 0:
-            cell = nearest_land(grid, owner, max(cell, 0), c["x"], c["y"], state)
-            snapped.append(c["name"])
-        if cell in taken:
-            alt = free_cell(grid, owner, taken, cell, c["x"], c["y"], state)
-            if alt is None:
-                shared.append(c["name"])
-            else:
-                cell = alt
-                moved.append(c["name"])
-        taken.add(cell)
-        c["cell"] = cell
+        best = place_cell(grid, owner, county, taken, cell, c["x"], c["y"], state, county_index[c["municipality"]])
+        if best is None:
+            unplaced.append(c["name"])
+            continue
+        if best != cell:
+            (snapped if cell < 0 or owner[cell] < 0 else moved).append(c["name"])
+        taken.add(best)
+        c["cell"] = best
+    if unplaced:
+        raise ValueError(f"no free land hex for {unplaced}")
 
     for c in cities:
         k = county_index[c["municipality"]]
@@ -209,8 +208,7 @@ def build() -> None:
         ("placed at the largest GeoNames place in their municipality", by_largest),
         ("placed in the middle of their municipality", at_pole),
         ("snapped off water", snapped),
-        ("moved to a free neighbouring cell", moved),
-        ("still sharing a cell", shared),
+        ("moved to a neighbouring cell (taken, or another municipality's)", moved),
     ):
         if items:
             print(f"    {len(items)} {label}: {', '.join(items[:10])}{' …' if len(items) > 10 else ''}")

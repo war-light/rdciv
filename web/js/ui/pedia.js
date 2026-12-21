@@ -64,7 +64,7 @@ export function initPedia(data) {
         <tr><td class="nm"><b>${esc(t("University"))}</b></td><td>${tx("Personas de 3 años o más cuyo nivel más alto (en curso o alcanzado) es universitario o superior.", "People aged 3+ whose highest level of schooling (attending or attended) is university or higher.")}</td></tr>
         <tr><td class="nm"><b>${esc(t("No schooling"))}</b></td><td>${tx("Personas de 3 años o más que nunca asistieron a la escuela, ni al preescolar.", "People aged 3+ who never attended school, pre-school included.")}</td></tr>
         <tr><td class="nm"><b>${esc(t("Mains water in the home"))}</b></td><td>${tx("Hogares con agua del acueducto dentro de la vivienda.", "Households with water from the public mains piped inside the home.")}</td></tr>
-        <tr><td class="nm"><b>${esc(t("People per household"))}</b></td><td>${tx("Residentes en hogares particulares ÷ hogares.", "Residents of private households ÷ households.")}</td></tr>
+        <tr><td class="nm"><b>${esc(t("People per household"))}</b></td><td>${tx("Población ÷ hogares.", "Population ÷ households.")}</td></tr>
       </table>
       <h4>${tx("Municipios nuevos", "New municipalities")}</h4>
       <p>${tx(`El censo cuenta 158 municipios, pero el archivo oficial de límites (2021) tiene 155: San Víctor, Matanzas y
@@ -93,7 +93,7 @@ export function initPedia(data) {
         COVER_ICON[x.key] ? icon(COVER_ICON[x.key], "", { size: 15 }) + " " : ""}<b>${esc(x.name)}</b></td><td>${esc(x.rule || "")}</td></tr>`;
       return `
       ${h2("terrain", "🗺️", tx("Terreno", "Terrain"))}
-      <p>${tx(`La elevación sale del modelo ETOPO 2022 de la NOAA, muestreado cada 30 segundos de arco (~0,9 km). El relieve
+      <p>${tx(`La elevación sale del modelo ETOPO 2022 de la NOAA, muestreado cada 30 segundos de arco (~0.9 km). El relieve
         de un hexágono depende de la elevación media y de la rugosidad (desviación estándar) de las muestras en él y en sus
         seis vecinos; el sombreado viene de las diferencias de altura con los hexágonos vecinos, con luz del noroeste.`,
         `Elevation comes from NOAA's ETOPO 2022 model, sampled every 30 arc-seconds (~0.9 km). A hex's relief depends on the
@@ -135,7 +135,7 @@ export function initPedia(data) {
           <div class="lens-entry"><div class="le-ic">${glyph(l, 26)}</div><div>
           <h4>${esc(l.name)}</h4><p>${esc(l.description)}<br>
           <i class="le-ramp" style="background:linear-gradient(90deg, ${(l.ramp || []).map(esc).join(",")})"></i>
-          <span class="muted">${tx("Escala", "Scale")}: ${esc(l.scale === "log" ? t("log scale") : tx("lineal", "linear"))}, ${
+          <span class="muted">${tx("Escala", "Scale")}: ${esc(l.scale === "log" ? tx("logarítmica", "log") : tx("lineal", "linear"))}, ${
             l.format === "pct" ? `${Math.round(l.domain[0] * 100)}–${Math.round(l.domain[1] * 100)}%` : `${num(l.domain[0])}–${num(l.domain[1])}`} ${esc(l.unit || "")}${
             l.higher_is === "good" ? ` · ${tx("más alto es mejor", "higher is better")}` : l.higher_is === "bad" ? ` · ${tx("más alto es peor", "higher is worse")}` : ""}${
             l.source ? " · " + esc(srcName(l.source)) : ""}</span></p></div></div>`).join("")}`;

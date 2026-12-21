@@ -35,11 +35,11 @@ export function showCellTooltip(mx, my, w, i, lens, showResources = true) {
   const res = showResources && w.resources?.byCell.get(i);
   if (res) {
     for (const it of res.slice(0, 4)) {
-      const t = w.resources.typeById.get(it.type);
+      const ty = w.resources.typeById.get(it.type);
       const num = it.value == null ? "" : Math.abs(it.value) < 1e6 ? int(it.value) : compact(it.value);
-      const val = num ? ` · ${num}${t.unit ? " " + esc(t.unit) : ""}` : "";
-      const kind = it.name && it.name !== t.name ? ` <span class="muted">· ${esc(t.name)}${val}</span>` : `<span class="muted">${val}</span>`;
-      lines.push(`<span style="color:${esc(t.color || "#efe4c6")}">${glyph(t, 13)}</span> ${esc(it.name || t.name)}${kind}`);
+      const val = num ? ` · ${num}${ty.unit ? " " + esc(ty.unit) : ""}` : "";
+      const kind = it.name && it.name !== ty.name ? ` <span class="muted">· ${esc(ty.name)}${val}</span>` : `<span class="muted">${val}</span>`;
+      lines.push(`<span style="color:${esc(ty.color || "#efe4c6")}">${glyph(ty, 13)}</span> ${esc(it.name || ty.name)}${kind}`);
     }
     if (res.length > 4) lines.push(`<span class="muted">+${res.length - 4}</span>`);
   }
@@ -63,12 +63,12 @@ export function showCityTooltip(mx, my, city) {
 }
 
 function show(mx, my, html) {
-  const t = el();
-  t.innerHTML = html;
-  t.hidden = false;
-  const r = t.getBoundingClientRect();
-  t.style.left = Math.max(4, Math.min(window.innerWidth - r.width - 8, mx + 16)) + "px";
-  t.style.top = Math.max(4, Math.min(window.innerHeight - r.height - 8, my + 16)) + "px";
+  const box = el();
+  box.innerHTML = html;
+  box.hidden = false;
+  const r = box.getBoundingClientRect();
+  box.style.left = Math.max(4, Math.min(window.innerWidth - r.width - 8, mx + 16)) + "px";
+  box.style.top = Math.max(4, Math.min(window.innerHeight - r.height - 8, my + 16)) + "px";
 }
 
 export function hideTooltip() {
